@@ -1,9 +1,7 @@
 // Login to ACMS as admin.
 beforeEach("Login", () => {
-    // Clears browser cache.
-    cy.exec('npm cache clear --force')
     // Login Url.
-    cy.visit(Cypress.env('loginUrl'), {
+    cy.visit(Cypress.expose('loginUrl'), {
         auth: {
             username: Cypress.config().browserUname,
             password: Cypress.config().browserPassword
