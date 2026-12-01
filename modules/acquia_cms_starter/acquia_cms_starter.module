@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * @file
+ * Contains hook implementations for Acquia CMS Starter.
+ */
+
+use Drupal\acquia_cms_starter\Hook\AcquiaCmsStarterHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+
+/**
+ * Implements hook_modules_installed().
+ */
+#[LegacyHook]
+function acquia_cms_starter_modules_installed(array $modules, $is_syncing) {
+  \Drupal::service(AcquiaCmsStarterHooks::class)->modulesInstalled($modules, (bool) $is_syncing);
+}

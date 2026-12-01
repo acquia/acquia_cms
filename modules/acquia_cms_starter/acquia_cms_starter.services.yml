@@ -1,6 +1,11 @@
 services:
+  _defaults:
+    autowire: true
+
   acquia_cms_starter_subscriber:
     class: '\Drupal\acquia_cms_starter\EventSubscriber\DefaultContentEventUpdateSubscriber'
     arguments: ['@acquia_cms_event.default_content_event_update']
     tags:
       - { name: 'event_subscriber' }
+
+  Drupal\acquia_cms_starter\Hook\AcquiaCmsStarterHooks: ~

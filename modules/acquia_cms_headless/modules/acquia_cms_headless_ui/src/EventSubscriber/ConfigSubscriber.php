@@ -2,6 +2,7 @@
 
 namespace Drupal\acquia_cms_headless_ui\EventSubscriber;
 
+use Drupal\acquia_cms_common\Services\AcmsUtilityService;
 use Drupal\Core\Config\ConfigCrudEvent;
 use Drupal\Core\Config\ConfigEvents;
 use Drupal\Core\Menu\LocalTaskManager;
@@ -25,13 +26,23 @@ final class ConfigSubscriber implements EventSubscriberInterface {
   private $localTaskManager;
 
   /**
+   * The Acquia CMS utility service.
+   *
+   * @var \Drupal\acquia_cms_common\Services\AcmsUtilityService
+   */
+  private $acmsUtilityService;
+
+  /**
    * ConfigSubscriber constructor.
    *
    * @param \Drupal\Core\Menu\LocalTaskManager $local_task_manager
    *   The local task plugin manager.
+   * @param \Drupal\acquia_cms_common\Services\AcmsUtilityService $acms_utility_service
+   *   The Acquia CMS utility service.
    */
-  public function __construct(LocalTaskManager $local_task_manager) {
+  public function __construct(LocalTaskManager $local_task_manager, AcmsUtilityService $acms_utility_service) {
     $this->localTaskManager = $local_task_manager;
+    $this->acmsUtilityService = $acms_utility_service;
   }
 
   /**
@@ -49,7 +60,7 @@ final class ConfigSubscriber implements EventSubscriberInterface {
     // Prevent system front page to get overridden
     // if pure headless mode is on.
     if ($name === 'system.site') {
-      _acquia_cms_common_update_page_configurations('system.site', [
+      $this->acmsUtilityService->updatePageConfigurations('system.site', [
         'page.front' => '/frontpage',
       ]);
     }

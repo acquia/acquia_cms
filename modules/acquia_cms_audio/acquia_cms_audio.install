@@ -10,6 +10,6 @@
  */
 function acquia_cms_audio_install($is_syncing) {
   if (!$is_syncing) {
-    _acquia_cms_common_editor_config_rewrite();
+    \Drupal::service('acquia_cms_common.utility')->editorConfigRewrite();
   }
 }

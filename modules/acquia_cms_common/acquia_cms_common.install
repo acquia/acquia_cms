@@ -100,30 +100,6 @@ function _acquia_cms_common_import_configurations() {
 }
 
 /**
- * Implements hook_config_schema_info_alter().
- */
-function acquia_cms_common_config_schema_info_alter(&$definitions) {
-  $schemaMapping = [
-    'type' => 'mapping',
-    'mapping' => [
-      'default_value' => ['type' => 'boolean'],
-      'disable' => ['type' => 'boolean'],
-      'hidden' => ['type' => 'boolean'],
-    ],
-  ];
-  if (\Drupal::service('module_handler')->moduleExists('entity_clone')) {
-    $definitions['entity_clone.settings']['mapping']['form_settings']['mapping']['cohesion_layout'] = $schemaMapping;
-    $definitions['entity_clone.settings']['mapping']['form_settings']['mapping']['component_content'] = $schemaMapping;
-    $definitions['entity_clone.settings']['mapping']['form_settings']['mapping']['content_moderation_state'] = $schemaMapping;
-    $definitions['entity_clone.settings']['mapping']['form_settings']['mapping']['crop'] = $schemaMapping;
-    $definitions['entity_clone.settings']['mapping']['form_settings']['mapping']['media'] = $schemaMapping;
-    $definitions['entity_clone.settings']['mapping']['form_settings']['mapping']['path_alias'] = $schemaMapping;
-    $definitions['entity_clone.settings']['mapping']['form_settings']['mapping']['redirect'] = $schemaMapping;
-    $definitions['entity_clone.settings']['mapping']['form_settings']['mapping']['search_api_task'] = $schemaMapping;
-  }
-}
-
-/**
  * Add new text format 'Full HTML'.
  */
 function acquia_cms_common_update_8001() {
@@ -166,44 +142,13 @@ function acquia_cms_common_update_8002() {
 }
 
 /**
- * Implements hook_content_model_role_presave_alter().
- */
-function acquia_cms_common_content_model_role_presave_alter(RoleInterface &$role) {
-  // Update permissions to specified role on the basis of the module.
-  $modules_permission = [
-    'shield' => 'administer shield',
-    'honeypot' => 'administer honeypot',
-    'captcha' => 'administer CAPTCHA settings',
-    'recaptcha' => 'administer recaptcha',
-  ];
-  $module_handler = \Drupal::moduleHandler();
-  switch ($role->id()) {
-    case 'user_administrator':
-      foreach ($modules_permission as $module => $permission) {
-        if ($module_handler->moduleExists($module)) {
-          $role->grantPermission($permission);
-        }
-      }
-      break;
-
-    case 'content_administrator':
-    case 'content_author':
-    case 'content_editor':
-      if ($module_handler->moduleExists('entity_clone')) {
-        $role->grantPermission('clone node entity');
-      }
-      break;
-  }
-}
-
-/**
  * Implements hook_update_N().
  *
  * Add referenced image view mode.
  */
 function acquia_cms_common_update_8003() {
   // Add referenced image view mode.
-  _acquia_cms_common_rewrite_configuration('core.entity_view_mode.node.referenced_image', 'acquia_cms_common');
+  \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration('core.entity_view_mode.node.referenced_image', 'acquia_cms_common');
 }
 
 /**
@@ -340,6 +285,6 @@ function acquia_cms_common_update_9332() {
 
   // Iterate the configurations to update the key.
   foreach ($configs as $config) {
-    _acquia_cms_common_update_page_configurations($config, $config_data);
+    \Drupal::service('acquia_cms_common.utility')->updatePageConfigurations($config, $config_data);
   }
 }

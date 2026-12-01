@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Contains hook implementations for the acquia_cms_event module.
+ */
+
+use Drupal\acquia_cms_event\Hook\AcquiaCmsEventHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\user\RoleInterface;
+
+/**
+ * Implements hook_content_model_role_presave_alter().
+ */
+#[LegacyHook]
+function acquia_cms_event_content_model_role_presave_alter(RoleInterface &$role) {
+  \Drupal::service(AcquiaCmsEventHooks::class)->contentModelRolePresaveAlter($role);
+}
