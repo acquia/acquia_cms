@@ -8,10 +8,14 @@ use Drupal\acquia_cms_common\EventSubscriber\KernelTerminate\AcquiaCmsTelemetry;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * @group acquia_cms_common
  */
+#[Group('acquia_cms_common')]
+#[RunTestsInSeparateProcesses]
 final class AcquiaCmsTelemetryTest extends KernelTestBase {
 
   /**

@@ -4,6 +4,8 @@ namespace Drupal\Tests\acquia_cms_support\Functional;
 
 use Drupal\Tests\BrowserTestBase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests integration with Acquia configuration synchronisation.
@@ -14,6 +16,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @group push
  * @group pr
  */
+#[Group('acquia_cms')]
+#[Group('acquia_cms_support')]
+#[Group('risky')]
+#[Group('push')]
+#[Group('pr')]
+#[RunTestsInSeparateProcesses]
 class AcquiaCmsConfigSyncTest extends BrowserTestBase {
 
   /**

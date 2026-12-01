@@ -3,12 +3,15 @@
 namespace Drupal\Tests\acquia_cms_tour\Unit;
 
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that acquia cms tour manager is working.
  *
  * @group acquia_cms_tour
  */
+#[Group('acquia_cms_tour')]
 class AcquiaCmsTourManagerTest extends UnitTestCase {
 
   /**

@@ -5,6 +5,8 @@ namespace Drupal\Tests\acquia_cms_common\Kernel;
 use Drupal\acquia_cms_common\Facade\ConfigHandlerFacade;
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test the configuration and settings handling.
@@ -12,6 +14,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @group acquia_cms_common
  * @coversDefaultClass Drupal\acquia_cms_common\Facade\ConfigHandlerFacade
  */
+#[Group('acquia_cms_common')]
+#[RunTestsInSeparateProcesses]
 class ConfigHandlerFacadeTest extends KernelTestBase {
 
 

@@ -3,6 +3,8 @@
 namespace Drupal\Tests\acquia_cms_page\Kernel;
 
 use Drupal\Tests\field\Kernel\FieldKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Page content type that ships with Acquia CMS.
@@ -12,6 +14,11 @@ use Drupal\Tests\field\Kernel\FieldKernelTestBase;
  * @group pr
  * @group push
  */
+#[Group('acquia_cms_page')]
+#[Group('low_risk')]
+#[Group('pr')]
+#[Group('push')]
+#[RunTestsInSeparateProcesses]
 class PageWithLayoutCanvasFieldTest extends FieldKernelTestBase {
 
   /**

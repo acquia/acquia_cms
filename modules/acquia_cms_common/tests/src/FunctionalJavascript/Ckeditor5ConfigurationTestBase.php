@@ -9,10 +9,6 @@ use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 
 /**
  * Provides Base class to test CKEditor5 configuration shipped with Acquia CMS.
- *
- * @group acquia_cms
- * @group medium_risk
- * @group push
  */
 abstract class Ckeditor5ConfigurationTestBase extends WebDriverTestBase {
 
