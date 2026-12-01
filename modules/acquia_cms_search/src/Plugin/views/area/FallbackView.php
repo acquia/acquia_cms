@@ -4,6 +4,7 @@ namespace Drupal\acquia_cms_search\Plugin\views\area;
 
 use Drupal\search_api\Plugin\views\query\SearchApiQuery;
 use Drupal\search_api\SearchApiException;
+use Drupal\views\Attribute\ViewsArea;
 use Drupal\views\Plugin\views\area\View;
 
 /**
@@ -13,9 +14,10 @@ use Drupal\views\Plugin\views\area\View;
  * that powers the view is available, this will not display anything. If the
  * server is down, it will display a view. If the view is not powered by Search
  * API, this handler will not display anything.
- *
- * @ViewsArea("view_fallback")
  */
+#[ViewsArea(
+  id: 'view_fallback',
+)]
 final class FallbackView extends View {
 
   /**

@@ -2,22 +2,23 @@
 
 namespace Drupal\acquia_cms_headless\Plugin\AcquiaCmsHeadless;
 
+use Drupal\acquia_cms_headless\Attribute\AcquiaCmsHeadless;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Plugin implementation of the acquia_cms_headless.
- *
- * @AcquiaCmsHeadless(
- *   id = "headless_next_sites",
- *   label = @Translation("Acquia CMS Headless Next.js Sites List"),
- *   weight = 3
- * )
  */
+#[AcquiaCmsHeadless(
+  id: 'headless_next_sites',
+  label: new TranslatableMarkup('Acquia CMS Headless Next.js Sites List'),
+  weight: 3,
+)]
 class HeadlessNextSites extends AcquiaCmsDashboardBase {
 
   /**

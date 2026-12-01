@@ -2,22 +2,23 @@
 
 namespace Drupal\acquia_cms_search\Plugin\AcquiaCmsTour;
 
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\acquia_connector\SiteProfile\SiteProfile;
 use Drupal\acquia_connector\Subscription;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Plugin implementation of the acquia_cms_tour.
- *
- * @AcquiaCmsTour(
- *   id = "acquia_connector",
- *   label = @Translation("Acquia Connector"),
- *   weight = 7
- * )
  */
+#[AcquiaCmsTour(
+  id: 'acquia_connector',
+  label: new TranslatableMarkup('Acquia Connector'),
+  weight: 7,
+)]
 class AcquiaConnectorForm extends AcquiaCmsDashboardBase {
 
   /**

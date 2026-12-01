@@ -2,21 +2,22 @@
 
 namespace Drupal\acquia_cms_tour\Plugin\AcquiaCmsTour;
 
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\google_tag\Entity\TagContainer;
 
 /**
  * Plugin implementation of the acquia_cms_tour.
- *
- * @AcquiaCmsTour(
- *   id = "google_tag",
- *   label = @Translation("Google TagManager"),
- *   weight = 5
- * )
  */
+#[AcquiaCmsTour(
+  id: 'google_tag',
+  label: new TranslatableMarkup('Google TagManager'),
+  weight: 5,
+)]
 class GoogleTagManagerForm extends AcquiaCmsDashboardBase {
 
   /**
