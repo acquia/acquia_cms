@@ -2,19 +2,20 @@
 
 namespace Drupal\acquia_cms_search\Plugin\AcquiaCmsTour;
 
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 
 /**
  * Plugin implementation of the acquia_cms_tour.
- *
- * @AcquiaCmsTour(
- *   id = "acquia_search",
- *   label = @Translation("Acquia Search"),
- *   weight = 3
- * )
  */
+#[AcquiaCmsTour(
+  id: 'acquia_search',
+  label: new TranslatableMarkup('Acquia Search'),
+  weight: 3,
+)]
 class AcquiaSearchForm extends AcquiaCmsDashboardBase {
 
   /**

@@ -2,20 +2,21 @@
 
 namespace Drupal\acquia_cms_tour\Plugin\AcquiaCmsStarterKit;
 
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsStarterKit;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsStarterKitBase;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Plugin implementation of the acquia_cms_tour.
- *
- * @AcquiaCmsStarterKit(
- *   id = "acquia_cms_starter_kit_config",
- *   label = @Translation("Extend Starter Kit"),
- *   weight = 2
- * )
  */
+#[AcquiaCmsStarterKit(
+  id: 'acquia_cms_starter_kit_config',
+  label: new TranslatableMarkup('Extend Starter Kit'),
+  weight: 2,
+)]
 class StarterKitConfigForm extends AcquiaCmsStarterKitBase {
 
   /**

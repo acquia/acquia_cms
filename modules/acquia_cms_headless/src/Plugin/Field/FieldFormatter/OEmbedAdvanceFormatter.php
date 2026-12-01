@@ -3,10 +3,12 @@
 namespace Drupal\acquia_cms_headless\Plugin\Field\FieldFormatter;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\media\IFrameUrlHelper;
 use Drupal\media\OEmbed\ResourceFetcherInterface;
 use Drupal\media\OEmbed\UrlResolverInterface;
@@ -15,17 +17,16 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Plugin implementation of the 'oembed_advance' formatter.
- *
- * @FieldFormatter(
- *   id = "oembed_advance",
- *   label = @Translation("oEmbed Advance content"),
- *   field_types = {
- *     "link",
- *     "string",
- *     "string_long",
- *   },
- * )
  */
+#[FieldFormatter(
+  id: 'oembed_advance',
+  label: new TranslatableMarkup('oEmbed Advance content'),
+  field_types: [
+    'link',
+    'string',
+    'string_long',
+  ],
+)]
 class OEmbedAdvanceFormatter extends OEmbedFormatter {
 
   /**

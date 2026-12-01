@@ -1,8 +1,16 @@
 services:
+  _defaults:
+    autowire: true
+
   acquia_cms_headless.config_subscriber:
     class: 'Drupal\acquia_cms_headless_ui\EventSubscriber\ConfigSubscriber'
     arguments:
       - '@plugin.manager.menu.local_task'
+      - '@acquia_cms_common.utility'
+    tags:
+      - { name: event_subscriber }
+  acquia_cms_headless.site_preview_route_subscriber:
+    class: 'Drupal\acquia_cms_headless_ui\Routing\SitePreviewRouteSubscriber'
     tags:
       - { name: event_subscriber }
 
@@ -15,7 +23,6 @@ services:
       - '@messenger'
       - '@module_handler'
       - '@theme_handler'
-  acquia_cms_headless.site_preview_route_subscriber:
-    class: 'Drupal\acquia_cms_headless_ui\Routing\SitePreviewRouteSubscriber'
-    tags:
-      - { name: event_subscriber }
+  Drupal\acquia_cms_headless_ui\Service\PureHeadlessModeInstallHandler: '@acquia_cms_headless.pure_headless_mode'
+
+  Drupal\acquia_cms_headless_ui\Hook\AcquiaCmsHeadlessUiHooks: ~

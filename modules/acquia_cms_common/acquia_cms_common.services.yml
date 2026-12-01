@@ -1,4 +1,7 @@
 services:
+  _defaults:
+    autowire: true
+
   acquia_cms_common.route_subscriber:
     class: Drupal\acquia_cms_common\Routing\RouteSubscriber
     tags:
@@ -13,10 +16,20 @@ services:
   acquia_cms_common.toggle_modules:
     class:  Drupal\acquia_cms_common\Services\ToggleModulesService
     arguments: ['@extension.list.module', '@module_installer']
+  Drupal\acquia_cms_common\Services\ToggleModulesService: '@acquia_cms_common.toggle_modules'
 
   acquia_cms_common.utility:
-    class:  Drupal\acquia_cms_common\Services\AcmsUtilityService
-    arguments: ['@module_handler', '@config.factory', '@state']
+    class: Drupal\acquia_cms_common\Services\AcmsUtilityService
+    arguments:
+      - '@module_handler'
+      - '@config.factory'
+      - '@state'
+      - '@extension.list.module'
+      - '@config.storage'
+      - '@entity_type.manager'
+      - '@logger.factory'
+
+  Drupal\acquia_cms_common\Services\AcmsUtilityService: '@acquia_cms_common.utility'
 
   acquia_cms_common.uninstall_validator:
     class: Drupal\acquia_cms_common\AcmsModulesUninstallValidator
@@ -32,7 +45,7 @@ services:
       - { name: 'event_subscriber' }
 
   acquia_cms_common.config.importer:
-    class: 'Drupal\acquia_cms_common\Services\ConfigImporterService'
+    class: Drupal\acquia_cms_common\Services\ConfigImporterService
     arguments:
       - '@config.manager'
       - '@config.storage'
@@ -46,6 +59,8 @@ services:
       - '@string_translation'
       - '@extension.list.module'
       - '@extension.list.theme'
+  Drupal\acquia_cms_common\Services\ConfigImporterService: '@acquia_cms_common.config.importer'
+
   acquia_cms_common.telemetry:
     class: Drupal\acquia_cms_common\EventSubscriber\KernelTerminate\AcquiaCmsTelemetry
     arguments:
@@ -57,3 +72,7 @@ services:
       - '@logger.factory'
     tags:
       - { name: event_subscriber }
+  Drupal\acquia_cms_common\EventSubscriber\KernelTerminate\AcquiaCmsTelemetry: '@acquia_cms_common.telemetry'
+
+  Drupal\acquia_cms_common\Hook\AcquiaCmsCommonHooks: ~
+  Drupal\acquia_cms_common\Hook\AcquiaCmsCommonThemeHooks: ~

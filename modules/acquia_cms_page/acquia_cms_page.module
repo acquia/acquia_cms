@@ -5,23 +5,22 @@
  * acquia_cms_page.module
  */
 
+use Drupal\acquia_cms_page\Hook\AcquiaCmsPageHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\user\RoleInterface;
+
 /**
  * Implements hook_modules_installed().
  */
+#[LegacyHook]
 function acquia_cms_page_modules_installed($modules, $is_syncing) {
-  if ($is_syncing) {
-    return;
-  }
-  // Update the label and description of 'body' field for 'page' content type
-  // if the 'acquia_cms_site_studio' module is installed.
-  // This is to ensure that the field is correctly labeled for search purposes.
-  if (in_array('acquia_cms_site_studio', $modules)) {
-    $config_factory = \Drupal::service('config.factory');
-    $config = $config_factory->getEditable('field.field.node.page.body');
-    if ($config && !$config->isNew()) {
-      $config->set('label', 'Search Description')
-        ->set('description', 'A short description or teaser which will be displayed in search results.')
-        ->save();
-    }
-  }
+  \Drupal::service(AcquiaCmsPageHooks::class)->modulesInstalled($modules, (bool) $is_syncing);
+}
+
+/**
+ * Implements hook_content_model_role_presave_alter().
+ */
+#[LegacyHook]
+function acquia_cms_page_content_model_role_presave_alter(RoleInterface &$role) {
+  \Drupal::service(AcquiaCmsPageHooks::class)->contentModelRolePresaveAlter($role);
 }

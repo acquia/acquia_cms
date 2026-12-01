@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Contains hook implementations for the acquia_cms_place module.
+ */
+
+use Drupal\acquia_cms_place\Hook\AcquiaCmsPlaceHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\user\RoleInterface;
+
+/**
+ * Implements hook_content_model_role_presave_alter().
+ */
+#[LegacyHook]
+function acquia_cms_place_content_model_role_presave_alter(RoleInterface &$role) {
+  \Drupal::service(AcquiaCmsPlaceHooks::class)->contentModelRolePresaveAlter($role);
+}

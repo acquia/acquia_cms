@@ -2,21 +2,22 @@
 
 namespace Drupal\acquia_cms_tour\Plugin\AcquiaCmsTour;
 
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\geocoder\GeocoderProviderInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Plugin implementation of the acquia_cms_tour.
- *
- * @AcquiaCmsTour(
- *   id = "geocoder",
- *   label = @Translation("Geocoder"),
- *   weight = 2
- * )
  */
+#[AcquiaCmsTour(
+  id: 'geocoder',
+  label: new TranslatableMarkup('Geocoder'),
+  weight: 2,
+)]
 class GeocoderGoogleMapsApiForm extends AcquiaCmsDashboardBase {
 
   /**

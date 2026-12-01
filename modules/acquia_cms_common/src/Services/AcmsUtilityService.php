@@ -242,4 +242,93 @@ class AcmsUtilityService {
     return NULL;
   }
 
+  /**
+   * Writes configuration from a module's config/optional directory.
+   */
+  public function rewriteConfiguration(string $config, string $module): void {
+    $module_path = $this->moduleExtensionList->getPath($module);
+    $module_path .= '/config/optional/' . $config . '.yml';
+    $content = file_get_contents($module_path);
+    $parsed_yml = Yaml::parse($content);
+
+    $this->configStorage->write($config, $parsed_yml);
+  }
+
+  /**
+   * Updates a view's display_options style to cohesion_layout.
+   */
+  public function updateViewDisplayOptionsStyle(string $view_name, string $display_id = 'default', ?string $views_template = NULL): void {
+    $view_storage = $this->entityTypeManager->getStorage('view');
+    /** @var \Drupal\views\ViewEntityInterface|null $view */
+    $view = $view_storage->load($view_name);
+    if (!$view) {
+      return;
+    }
+    $display = &$view->getDisplay($display_id);
+    $style_type = $display['display_options']['style']['type'] ?? NULL;
+    if ($style_type && $style_type !== 'cohesion_layout') {
+      $display['display_options']['style']['type'] = 'cohesion_layout';
+      $display['display_options']['style']['options'] = [
+        'views_template' => $views_template ?? 'view_tpl_' . $view_name,
+        'master_template' => 'master_template_boxed',
+      ];
+      $view_storage->save($view);
+    }
+  }
+
+  /**
+   * Updates configuration keys if their values differ.
+   */
+  public function updatePageConfigurations(string $config_name, array $configurations): void {
+    $config = $this->configFactory->getEditable($config_name);
+    $need_save = FALSE;
+    if ($config) {
+      foreach ($configurations as $key => $value) {
+        if ($config->get($key) != $value) {
+          $config->set($key, $value);
+          $need_save = TRUE;
+        }
+      }
+      if ($need_save) {
+        $config->save();
+      }
+    }
+  }
+
+  /**
+   * Rewrites filtered_html & full_html text editor configurations.
+   */
+  public function editorConfigRewrite(bool $include_imce_plugin = FALSE): void {
+    $editors = [
+      'filtered_html',
+      'full_html',
+    ];
+    foreach ($editors as $editor) {
+      try {
+        $editorObject = $this->entityTypeManager->getStorage('editor')->load($editor);
+        if ($editorObject instanceof Editor) {
+          $settings = $editorObject->getSettings();
+          $items = &$settings['toolbar']['items'];
+          $plugins = &$settings['plugins'];
+          if (!in_array('drupalMedia', $items)) {
+            $items[] = 'drupalMedia';
+          }
+          if ($include_imce_plugin && !in_array('imce_image', $items)) {
+            $items[] = 'imce_image';
+          }
+          if (!in_array('<drupal-media data-align data-caption title>', $plugins['ckeditor5_sourceEditing']['allowed_tags'])) {
+            $plugins['ckeditor5_sourceEditing']['allowed_tags'][] = '<drupal-media data-align data-caption title>';
+          }
+          if ($plugins['media_media']['allow_view_mode_override'] === FALSE) {
+            $plugins['media_media']['allow_view_mode_override'] = TRUE;
+          }
+          $editorObject->setSettings($settings)->save();
+        }
+      }
+      catch (\Exception $e) {
+        $this->loggerFactory->get('acquia_cms_config_rewrite')->error($e->getMessage());
+      }
+    }
+  }
+
 }

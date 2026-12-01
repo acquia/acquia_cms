@@ -2,6 +2,8 @@
 
 namespace Drupal\acquia_cms_tour;
 
+use Drupal\acquia_cms_tour\Annotation\AcquiaCmsTour as AcquiaCmsTourAnnotation;
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour as AcquiaCmsTourAttribute;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
@@ -28,6 +30,7 @@ class AcquiaCmsTourManager extends DefaultPluginManager {
       $namespaces,
       $module_handler,
       'Drupal\acquia_cms_tour\AcquiaCmsTourInterface',
+      'Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour',
       'Drupal\acquia_cms_tour\Annotation\AcquiaCmsTour'
     );
     $this->alterInfo('acquia_cms_tour_info');

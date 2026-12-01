@@ -7,6 +7,7 @@ use Behat\Mink\Element\NodeElement;
 use Drupal\Core\Extension\Exception\UnknownExtensionException;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -102,6 +103,7 @@ class PureHeadlessModeMenuTest extends WebDriverTestBase {
    *
    * @dataProvider providerMenu
    */
+  #[DataProvider('providerMenu')]
   public function testChildMenu(string $selector, string $parentMenuName, array $children): void {
     if ($this->installModule('acquia_cms_toolbar') && $this->installModule('block_content')) {
 

@@ -3,6 +3,7 @@
 namespace Drupal\Tests\acquia_cms_headless\Traits;
 
 use Behat\Mink\Element\NodeElement;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Trait table assertions.
@@ -60,6 +61,7 @@ trait DashboardTableTrait {
    *
    * @dataProvider getHeaders
    */
+  #[DataProvider('getHeaders')]
   public function testTableHeaders(array $headers): void {
     foreach ($headers as $key => $text) {
       $element = $this->getTableHeaderColumn($key);

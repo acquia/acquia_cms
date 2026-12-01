@@ -4,6 +4,8 @@ namespace Drupal\Tests\acquia_cms_event\Unit;
 
 use Drupal\acquia_cms_event\DefaultContentEventUpdate;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Simple test to ensure that asserts pass.
@@ -14,6 +16,11 @@ use Drupal\Tests\UnitTestCase;
  * @group pr
  * @group push
  */
+#[Group('acquia_cms_event')]
+#[Group('acquia_cms')]
+#[Group('low_risk')]
+#[Group('pr')]
+#[Group('push')]
 class DefaultContentUpdateEventTest extends UnitTestCase {
 
   /**

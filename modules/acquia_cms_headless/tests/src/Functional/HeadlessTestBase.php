@@ -7,11 +7,6 @@ use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 
 /**
  * Base class for the HeadlessDashboard web_driver tests.
- *
- * @group acquia_cms
- * @group acquia_cms_headless
- * @group medium_risk
- * @group push
  */
 abstract class HeadlessTestBase extends WebDriverTestBase {
 

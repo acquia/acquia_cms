@@ -3,6 +3,7 @@
 namespace Drupal\Tests\acquia_cms_page\ExistingSite;
 
 use Drupal\Component\Serialization\Yaml;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use weitzman\DrupalTestTraits\ExistingSiteBase;
@@ -58,6 +59,7 @@ class TabsBlockTest extends ExistingSiteBase {
    *
    * @dataProvider providerTabsBlock
    */
+  #[DataProvider('providerTabsBlock')]
   public function testTabsBlock(string $role) {
     $account = $this->createUser();
     $account->addRole($role);

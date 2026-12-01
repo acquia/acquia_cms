@@ -2,30 +2,17 @@
 
 /**
  * @file
- * Install, update and uninstall functions for the acquia_cms_audio module.
+ * Contains hook implementations for the acquia_cms_audio module.
  */
 
+use Drupal\acquia_cms_audio\Hook\AcquiaCmsAudioHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\user\RoleInterface;
 
 /**
  * Implements hook_content_model_role_presave_alter().
  */
+#[LegacyHook]
 function acquia_cms_audio_content_model_role_presave_alter(RoleInterface &$role) {
-  switch ($role->id()) {
-    case 'content_author':
-      foreach ([
-        'create audio media',
-        'edit own audio media',
-        'delete own audio media',
-      ] as $permission) {
-        $role->grantPermission($permission);
-      }
-      break;
-
-    case 'content_editor':
-      foreach (['edit any audio media', 'delete any audio media'] as $permission) {
-        $role->grantPermission($permission);
-      }
-      break;
-  }
+  \Drupal::service(AcquiaCmsAudioHooks::class)->contentModelRolePresaveAlter($role);
 }

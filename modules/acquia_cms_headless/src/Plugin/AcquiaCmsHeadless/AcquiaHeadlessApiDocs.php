@@ -2,19 +2,20 @@
 
 namespace Drupal\acquia_cms_headless\Plugin\AcquiaCmsHeadless;
 
+use Drupal\acquia_cms_headless\Attribute\AcquiaCmsHeadless;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 
 /**
  * Plugin implementation of the acquia_cms_headless.
- *
- * @AcquiaCmsHeadless(
- *   id = "headless_api_docs",
- *   label = @Translation("Acquia CMS Headless API Documentation"),
- *   weight = 2
- * )
  */
+#[AcquiaCmsHeadless(
+  id: 'headless_api_docs',
+  label: new TranslatableMarkup('Acquia CMS Headless API Documentation'),
+  weight: 2,
+)]
 class AcquiaHeadlessApiDocs extends AcquiaCmsDashboardBase {
 
   /**

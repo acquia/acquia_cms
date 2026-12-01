@@ -7,6 +7,12 @@ use Drupal\Component\Annotation\Plugin;
 /**
  * Defines acquia_cms_tour annotation object.
  *
+ * @deprecated in acquia_cms_tour:2.2.0 and is removed from
+ *  acquia_cms_tour:3.0.0. Use the
+ *  \Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour attribute instead.
+ *
+ * @see https://git.drupalcode.org/project/acquia_cms_tour/-/work_items/3594572
+ *
  * @Annotation
  */
 class AcquiaCmsTour extends Plugin {

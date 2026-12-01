@@ -2,6 +2,8 @@
 
 namespace Drupal\acquia_cms_search\Plugin\views\cache;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsCache;
 use Drupal\views\Plugin\views\cache\None;
 use Drupal\views\ResultRow;
 
@@ -14,13 +16,12 @@ use Drupal\views\ResultRow;
  * @see https://www.drupal.org/project/search_api/issues/3423063.
  *
  * @ingroup views_cache_plugins
- *
- * @ViewsCache(
- *   id = "search_api_none_bc",
- *   title = @Translation("Search API (none)"),
- *   help = @Translation("No caching of Views data.")
- * )
  */
+#[ViewsCache(
+  id: 'search_api_none_bc',
+  title: new TranslatableMarkup('Search API (none)'),
+  help: new TranslatableMarkup('No caching of Views data.'),
+)]
 class SearchApiNoneCacheBC extends None {
 
   /**

@@ -5,6 +5,7 @@ namespace Drupal\Tests\acquia_cms_article\ExistingSite;
 use Behat\Mink\Element\ElementInterface;
 use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\Tests\block\Traits\BlockCreationTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use weitzman\DrupalTestTraits\ExistingSiteBase;
@@ -71,6 +72,7 @@ class BreadcrumbTest extends ExistingSiteBase {
    *
    * @dataProvider providerBreadcrumb
    */
+  #[DataProvider('providerBreadcrumb')]
   public function testBreadcrumb(string $node_type, string $sub_type, array $expected_breadcrumb) : void {
     $vocabulary = Vocabulary::load($node_type . '_type');
     $sub_type = $this->createTerm($vocabulary, ['name' => $sub_type]);
@@ -116,6 +118,7 @@ class BreadcrumbTest extends ExistingSiteBase {
    *
    * @dataProvider providerNoSubType
    */
+  #[DataProvider('providerNoSubType')]
   public function testBreadcrumbNoSubType(string $node_type, array $expected_breadcrumb) : void {
     $node = $this->createNode([
       'type' => $node_type,
