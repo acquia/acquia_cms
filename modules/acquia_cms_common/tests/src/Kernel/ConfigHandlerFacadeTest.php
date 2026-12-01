@@ -4,6 +4,7 @@ namespace Drupal\Tests\acquia_cms_common\Kernel;
 
 use Drupal\acquia_cms_common\Facade\ConfigHandlerFacade;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Test the configuration and settings handling.
@@ -65,6 +66,7 @@ class ConfigHandlerFacadeTest extends KernelTestBase {
    * @covers ::processConfigSettings
    * @dataProvider configSettingDataProvider
    */
+  #[DataProvider('configSettingDataProvider')]
   public function testConfigSettings($module, $settings): void {
     $this->configHandler->setModuleName($module);
     $this->configHandler->processConfigSettings($settings);

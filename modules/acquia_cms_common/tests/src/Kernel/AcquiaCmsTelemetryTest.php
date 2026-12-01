@@ -7,6 +7,7 @@ namespace Drupal\Tests\acquia_cms_common\Kernel;
 use Drupal\acquia_cms_common\EventSubscriber\KernelTerminate\AcquiaCmsTelemetry;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @group acquia_cms_common
@@ -236,6 +237,7 @@ final class AcquiaCmsTelemetryTest extends KernelTestBase {
    *
    * @dataProvider telemetryDataProvider
    */
+  #[DataProvider('telemetryDataProvider')]
   public function testAcquiaCmsTelemetryData(array $expected_telemetry_data, array $env_variables = []): void {
     foreach ($env_variables as $env_variable => $value) {
       putenv("$env_variable=$value");

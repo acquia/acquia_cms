@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\acquia_cms_toolbar\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -65,6 +66,7 @@ class PermissionsTest extends BrowserTestBase {
    *
    * @dataProvider rolePermissionDataProvider
    */
+  #[DataProvider('rolePermissionDataProvider')]
   public function testGrantPermissionsOnRoleCreate(string $role, array $permissions): void {
     // Create a new role.
     $this->drupalCreateRole([], $role);

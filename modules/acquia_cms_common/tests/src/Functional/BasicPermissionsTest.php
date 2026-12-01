@@ -4,6 +4,7 @@ namespace Drupal\Tests\acquia_cms_common\Functional;
 
 use Drupal\Tests\acquia_cms_common\Traits\PermissionsTrait;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -62,6 +63,7 @@ class BasicPermissionsTest extends BrowserTestBase {
    *
    * @dataProvider providerModulePermissions
    */
+  #[DataProvider('providerModulePermissions')]
   public function testModulePermissions($modules, array $roles) {
     $modules = is_string($modules) ? [$modules] : $modules;
     \Drupal::service('module_installer')->install($modules);
