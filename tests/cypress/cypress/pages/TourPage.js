@@ -1,15 +1,19 @@
 import utility from './Utility'
+import adminNav from './AdminNav'
 const testData = require("./TestData")
 
 class TourPage {
 
-    // Get Tour Page Link.
+    // Get Tour Page link.
     get tourPageLink() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(10) > a")
+        return adminNav.label('tour')
+    }
+    openTourPage() {
+        return adminNav.open('tour')
     }
     // Get heading of the tour page.
     get headingTourPage() {
-        return cy.get("#block-acquia-claro-page-title > h1")
+        return cy.get("#block-claro-page-title > h1")
     }
 
     // Get Started page contents.
@@ -50,15 +54,15 @@ class TourPage {
 
     // Get Heading of the page.
     get headingGetStarted() {
-        return cy.get("#block-acquia-claro-page-title > h1")
+        return cy.get("#block-claro-page-title > h1")
     }
     // Wizard setup button.
     get wizardSetupButton() {
-        return cy.get("#block-acquia-claro-content > div.section-top > div.wizard > a")
+        return cy.get("#block-claro-content > div.section-top > div.wizard > a")
     }
     // Get Progress bar.
     get progressBar() {
-        return cy.get("#block-acquia-claro-content > div.tour-checklist > div.progress__track > div")
+        return cy.get("#block-claro-content > div.tour-checklist > div.progress__track > div")
     }
 
     // Get site studio core summary.
@@ -229,21 +233,21 @@ class TourPage {
 
     // Click on setup wizard manually.
     setupWizardManually() {
-        this.tourPageLink.click()
+        this.openTourPage()
         this.closePopUp
         this.wizardClose
-        this.wizardSetupButton.click()
+        this.wizardSetupButton.click({ force: true })
     }
 
     // Validate Contents of the tour page.
     validateTourPageContents() {
-        this.tourPageLink.click()
+        this.openTourPage()
         this.headingTourPage.should('have.text', testData.$heading_tour_page)
     }
 
     // Validate contents of the get started page.
     validateGetStartedPage() {
-        this.tourPageLink.click()
+        this.openTourPage()
         cy.wait(1000)
         this.wizardClose.click()
         this.headingGetStarted.should('have.text', testData.$heading_get_started)
@@ -344,7 +348,7 @@ class TourPage {
 
     // Wizard validations.
     wizardValidations() {
-        this.tourPageLink.click()
+        this.openTourPage()
         cy.wait(1000)
         this.closePopUp
         this.wizardClose

@@ -59,10 +59,8 @@ describe("Verify the contents of content page", () => {
     // Create Article.
     context("Article - Create Article", () => {
         it("Create, Save and publish the article", () => {
-            // Click on article link from mouse hover.
-            article.articleLink.click({
-                force: true
-            })
+            // Open the article creation form from the admin sidebar.
+            article.openCreateForm()
             // Title of the article page.
             content.pageTitle.should('have.text', 'Create Article')
             // Create the article, save the article and Publish the artilce.
@@ -85,10 +83,8 @@ describe("Verify the contents of content page", () => {
     // Create event.
     context("Event - Create Event", () => {
         it("Create, Save and publish the Event", () => {
-            // Click on article link from mouse hover.
-            event.eventLink.click({
-                force: true
-            })
+            // Open the event creation form from the admin sidebar.
+            event.openCreateForm()
             // Title of the article page.
             content.pageTitle.should('have.text', 'Create Event')
             // Create the article, save the article and Publish the artilce.
@@ -131,10 +127,8 @@ describe("Verify the contents of content page", () => {
     // Create Place.
     context("Place - Create Place", () => {
         it("Create, Save and publish the place", () => {
-            // Click on article link from mouse hover
-            place.placeLink.click({
-                force: true
-            })
+            // Open the place creation form from the admin sidebar.
+            place.openCreateForm()
             // Title of the article page
             content.pageTitle.should('have.text', 'Create Place')
             // Create the article, save the article and Publish the artilce.

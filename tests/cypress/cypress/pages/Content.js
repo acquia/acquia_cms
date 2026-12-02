@@ -1,50 +1,46 @@
 const testData = require("./TestData")
 const utility = require("./Utility")
+const adminNav = require("./AdminNav")
 //import utility from "./Utility"
 
 class Content {
     get contentPage() {
-        cy.get("body").then($body => {
-            if ($body.find("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(2) > a").length > 0) {
-                // Evaluates as true if button exists at all.
-                cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(2) > a").then($header => {
-                  if ($header.is(':hidden')){
-                    cy.get('#toolbar-administration #toolbar-item-administration').click()
-                  }
-                });
-            }
-        });
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(2) > a")
+        return adminNav.label('content')
     }
 
     // Get page title.
     get pageTitle() {
-        return cy.get("#block-acquia-claro-page-title > h1")
+        return cy.get("#block-claro-page-title > h1")
     }
 
     // Get content tab on the page.
     get contentTab() {
-        return cy.get("#block-acquia-claro-primary-local-tasks > nav > ul > li:nth-child(1) > a")
+        return cy.contains('#block-claro-primary-local-tasks a', 'Content')
+    }
+
+    // Get blocks tab on the page.
+    get blockTab() {
+        return cy.contains('#block-claro-primary-local-tasks a', 'Blocks')
     }
 
     // Get file tab on the page.
     get fileTab() {
-        return cy.get("#block-acquia-claro-primary-local-tasks > nav > ul > li:nth-child(2) > a")
+        return cy.contains('#block-claro-primary-local-tasks a', 'Files')
     }
 
     // Get media tab on the page.
     get mediaTab() {
-        return cy.get("#block-acquia-claro-primary-local-tasks > nav > ul > li:nth-child(3) > a")
+        return cy.contains('#block-claro-primary-local-tasks a', 'Media')
     }
 
     // Get name of the tab for assertion.
     get tabName() {
-        return cy.get("#block-acquia-claro-primary-local-tasks > nav > ul > li.tabs__tab.js-tab.is-active.js-active-tab > a")
+        return cy.get('#block-claro-primary-local-tasks a.is-active')
     }
 
     // Get add content button.
     get addContentButton() {
-        return cy.get("#block-acquia-claro-local-actions > ul > li > a")
+        return cy.get("#block-claro-local-actions > ul > li > a")
     }
 
     // Get search box from filter.
@@ -74,31 +70,31 @@ class Content {
 
     // Navigation buttons at the footer.
     get nextNavButton() {
-        return cy.get("#block-acquia-claro-content > div > div > nav > ul > li.pager__item.pager__item--action.pager__item--next > a")
+        return cy.get("#block-claro-content > div > div > nav > ul > li.pager__item.pager__item--action.pager__item--next > a")
     }
 
     get lastNavButton() {
-        return cy.get("#block-acquia-claro-content > div > div > nav > ul > li.pager__item.pager__item--action.pager__item--last > a")
+        return cy.get("#block-claro-content > div > div > nav > ul > li.pager__item.pager__item--action.pager__item--last > a")
     }
 
-    // Mouse hover content tab and accessing add content.
+    // Add content link in the admin sidebar.
     get addContent() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(2) > ul > li:nth-child(1) > a")
+        return adminNav.label('addContent')
     }
     get article() {
-        return cy.get("#block-acquia-claro-content > dl > div:nth-child(1) > dt")
+        return cy.get("#block-claro-content > dl > div:nth-child(1) > dt")
     }
     get event() {
-        return cy.get("#block-acquia-claro-content > dl > div:nth-child(2) > dt")
+        return cy.get("#block-claro-content > dl > div:nth-child(2) > dt")
     }
     get page() {
-        return cy.get("#block-acquia-claro-content > dl > div:nth-child(3) > dt")
+        return cy.get("#block-claro-content > dl > div:nth-child(3) > dt")
     }
     get person() {
-        return cy.get("#block-acquia-claro-content > dl > div:nth-child(4) > dt")
+        return cy.get("#block-claro-content > dl > div:nth-child(4) > dt")
     }
     get place() {
-        return cy.get("#block-acquia-claro-content > dl > div:nth-child(5) > dt")
+        return cy.get("#block-claro-content > dl > div:nth-child(5) > dt")
     }
 
     // Delete checkbox.
@@ -108,23 +104,31 @@ class Content {
 
     // Verify the content page.
     verify() {
-        // Click on the content tab from sub-admin toolbar.
-        this.contentPage.click()
+        // Open the content page from the admin sidebar.
+        adminNav.open('content')
         // Content name should be visible by default.
         this.pageTitle.should('have.text', 'Content')
-        // Content, Files and Media Tabs are visble with expected name and working.
+        // Content, Block, Files and Media Tabs are visble with expected name and working.
+        this.blockTab.click({
+          force: true
+        })
+        cy.location('pathname').should('eq', '/admin/content/block')
+        this.blockTab.should('have.class', 'is-active')
         this.fileTab.click({
             force: true
         })
-        this.tabName.should('have.text', 'Files(active tab)')
+        cy.location('pathname').should('eq', '/admin/content/files')
+        this.fileTab.should('have.class', 'is-active')
         this.mediaTab.click({
             force: true
         })
-        this.tabName.should('have.text', 'Media(active tab)')
+        cy.location('pathname').should('eq', '/admin/content/media')
+        this.mediaTab.should('have.class', 'is-active')
         this.contentTab.click({
             force: true
         })
-        this.tabName.should('have.text', 'Content(active tab)')
+        cy.location('pathname').should('eq', '/admin/content')
+        this.contentTab.should('have.class', 'is-active')
         // Add content button should be visible.
         this.addContentButton.should("be.visible")
         // Search for content using filter.
@@ -176,14 +180,14 @@ class Content {
 
     // Click and verify.
     clickAndVerify() {
-        // Verifying mouse hover on Content Tab.
-        this.contentPage.invoke('show').click()
-        // On mouse hover clicking on Add Content and navigating to Add Content page.
+        // Open the content page from the admin sidebar.
+        adminNav.open('content')
+        // Click Add content and navigate to the Add content item page.
         this.addContentButton.click({
             force: true
         })
         // Verifying the Add Content page.
-        this.pageTitle.should('have.text', 'Add content')
+        this.pageTitle.should('have.text', 'Add content item')
         this.article.should('contain', 'Article')
         this.event.should('contain', 'Event')
         this.page.should('contain', 'Page')
@@ -193,8 +197,8 @@ class Content {
 
     // Delete content.
     deleteContent() {
-        // Go to all content.
-        this.contentPage.click()
+        // Open all content from the admin sidebar.
+        adminNav.open('content')
         // Search for newly created content.
         this.searchFilter.type(testData.$content_title, {
             force: true

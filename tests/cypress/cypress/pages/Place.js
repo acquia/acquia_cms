@@ -2,11 +2,16 @@ import 'cypress-iframe'
 import testData from './TestData'
 import content from './Content'
 import utility from './Utility'
+import adminNav from './AdminNav'
 
 class Place {
-    // Place page through mouse hover on admin tool bar.
+    // Place page through the admin sidebar.
     get placeLink() {
-        return cy.get(utility.$addContentMenu + "li:nth-child(5) > a")
+        return adminNav.label('place')
+    }
+
+    openCreateForm() {
+        return adminNav.open('place')
     }
 
     // Country selector box.
@@ -72,10 +77,8 @@ class Place {
 
     // Click and verify.
     clickAndVerify() {
-        // Click on place link from mouse hover.
-        this.placeLink.click({
-            force: true
-        })
+        // Open the place creation form from the admin sidebar.
+        this.openCreateForm()
         // Title of the place page.
         content.pageTitle.should('have.text', 'Create Place')
         // Edit title input box should be visible.
@@ -110,15 +113,9 @@ class Place {
         this.placeTelephone.should("be.visible")
         // Save as option and its dropdown should be present.
         this.placeSaveAs.should("be.visible")
-        utility.saveAsDropdown.select('Draft', {
-            force: true
-        }).should('have.value', 'draft')
-        utility.saveAsDropdown.select('In review', {
-            force: true
-        }).should('have.value', 'review')
-        utility.saveAsDropdown.select('Published', {
-            force: true
-        }).should('have.value', 'published')
+        utility.selectSaveAsState('Draft')
+        utility.selectSaveAsState('In review')
+        utility.selectSaveAsState('Published')
         // Save article button should be present at the bottom.
         utility.save.should("be.visible")
     }

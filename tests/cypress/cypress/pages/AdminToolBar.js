@@ -1,47 +1,43 @@
-const testData = require("./TestData")
+const adminNav = require("./AdminNav")
 
 class AdminToolBar {
-    // Get admin tool bar items.
-    get editOption() {
-        return cy.get("#toolbar-bar > div.contextual-toolbar-tab.toolbar-tab > button")
+    // The Drupal 11 admin sidebar replaced the legacy toolbar.
+    get sidebar() {
+        return adminNav.toolbar
     }
 
-    // Get manage button.
-    get manageButton() {
-        return cy.get("#toolbar-item-administration")
+    // Collapse/expand control in the navigation sidebar.
+    get collapseButton() {
+        return adminNav.collapseButton
     }
 
-    // Get the environment.
-    get environment() {
-        return cy.get("#toolbar-bar > div:nth-child(9) > a")
+    get expandButton() {
+        return cy.get('#admin-toolbar button.admin-toolbar__expand-button')
     }
 
-    // Get admin icon on the toolbar.
+    // Admin account link in the sidebar.
     get adminIcon() {
-        return cy.get("#toolbar-item-user")
+        return adminNav.adminAccountLink
     }
 
-    // Get responsive icon.
-    get responsiveIcon() {
-        return cy.get("#responsive-preview-toolbar-tab > button")
-    }
-
-    // Inspect and verify the admin toolbar items.
+    // Inspect and verify the admin sidebar items.
     inspectAndVerify() {
-        this.editOption.should('have.text', 'Edit')
-        this.manageButton.should('have.text', 'Manage')
-        this.adminIcon.should('have.text', 'admin')
-        this.responsiveIcon.should('have.text', 'Layout preview')
+        adminNav.assertSidebarVisible()
+        adminNav.assertTopLevelLink('content', 'Content')
+        adminNav.assertTopLevelLink('structure', 'Structure')
+        adminNav.assertTopLevelLink('siteStudio', 'Site Studio')
+        adminNav.assertTopLevelLink('appearance', 'Appearance')
+        adminNav.assertTopLevelLink('extend', 'Extend')
+        adminNav.assertTopLevelLink('configuration', 'Configuration')
+        adminNav.assertTopLevelLink('people', 'People')
+        adminNav.assertTopLevelLink('reports', 'Reports')
+        this.adminIcon.should('contain.text', 'admin')
     }
 
-    // Verify the edit/manage button on admin toolbar.
-    verifyEditButton() {
-        this.editOption.click().invoke('attr', 'aria-pressed').should('equal', 'true')
-    }
-
-    // Verify Manage menu in admin toolbar.
-    verifyManageButton() {
-        this.manageButton.click().invoke('attr', 'class').should('equal', 'toolbar-icon toolbar-icon-menu trigger toolbar-item')
+    // Verify the sidebar toggle is available in the collapsed state.
+    verifySidebarToggle() {
+        this.expandButton.should('be.visible')
+        adminNav.assertSidebarVisible()
     }
 }
 const adminToolBar = new AdminToolBar();

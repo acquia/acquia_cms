@@ -27,20 +27,23 @@
     "url": "https://github.com/acquia/acquia_cms.git"
   },
   "engines": {
-    "node": "13.x"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "postinstall": "find node_modules/ -name '*.info' -type f -delete",
-    "install-tools": "npm ci",
+    "install-tools": "npm install",
     "uninstall-tools": "rm -r node_modules;",
     "pa11y-starter": "pa11y-ci --config tests/.pa11yci.js",
     "pa11y-starter-ide": "pa11y-ci --config tests/.pa11yci.js http://127.0.0.1:8000/",
     "backstop-starter": "backstop test --config=tests/backstop/backstop-settings.js"
   },
   "dependencies": {
-    "backstopjs": "^5.0.6",
-    "minimist": "^1.2.5",
-    "pa11y-ci": "^2.4.0",
+    "backstopjs": "^6.3.25",
+    "minimist": "^1.2.8",
+    "pa11y-ci": "^5.0.0",
     "scripts": "^0.1.0"
+  },
+  "overrides": {
+    "puppeteer": "^25.19.0"
   }
 }

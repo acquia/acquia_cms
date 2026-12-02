@@ -1,7 +1,12 @@
 const { defineConfig } = require('cypress')
+const { baseUrl, loginUrl } = require('./cypress.env.json')
 
 module.exports = defineConfig({
   projectId: 'ACMSQA_1.0.0',
+  expose: {
+    baseUrl,
+    loginUrl,
+  },
   browserUname: 'acms',
   browserPassword: 'DmpU05sN13o1@bQ!',
   adminUser: 'admin',

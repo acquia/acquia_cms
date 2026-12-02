@@ -1,15 +1,20 @@
 import testData from './TestData'
 import utility from './Utility'
+import adminNav from './AdminNav'
 
 class PasswordPolicy {
 
     // Get people tab link.
     get people(){
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(8) > a")
+        return adminNav.label('people')
     }
     // Get the link to add user.
     get addUser() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(8) > ul > li:nth-child(1) > a")
+        return adminNav.label('addUser')
+    }
+
+    openAddUser() {
+        return adminNav.open('addUser')
     }
 
     // Get CheckBoxes.
@@ -51,15 +56,15 @@ class PasswordPolicy {
 
     // Get the status and password policy.
     get passPolycy1(){
-        return cy.get("#password-policy-status > table > tbody > tr:nth-child(1) > td:nth-child(3)")
+        return cy.get("#password-policy-status table tbody > tr:nth-child(1) > td:nth-child(3)")
     }
 
     get passPolycy2(){
-        return cy.get("#password-policy-status > table > tbody > tr:nth-child(2) > td:nth-child(3)")
+        return cy.get("#password-policy-status table tbody > tr:nth-child(2) > td:nth-child(3)")
     }
 
     get passPolycy3(){
-        return cy.get("#password-policy-status > table > tbody > tr:nth-child(3) > td:nth-child(3)")
+        return cy.get("#password-policy-status table tbody > tr:nth-child(3) > td:nth-child(3)")
     }
 
     // Get password text box.
@@ -105,7 +110,7 @@ class PasswordPolicy {
     // Verify the contents of password policy page.
     verifyCheckBoxes() {
         // Navigating to the add user page.
-        this.addUser.click({force:true})
+        this.openAddUser()
         cy.wait(2000)
         // Validating all the checkboxes are visible.
         this.adminCheckBox.should("be.visible")
@@ -119,7 +124,7 @@ class PasswordPolicy {
 
     verifyTextBoxes() {
         // Navigating to the add user page.
-        this.addUser.click({force:true})
+        this.openAddUser()
         cy.wait(2000)
         // Validating all text boxes are visible.
         this.emailTextBox.should("be.visible")
@@ -131,7 +136,7 @@ class PasswordPolicy {
     // Verify the create new account button is present.
     verifyButtons(){
         // Navigating to the add user page.
-        this.addUser.click({force:true})
+        this.openAddUser()
         cy.wait(2000)
         // Validate the button present.
         utility.save.should("be.visible")
@@ -139,7 +144,7 @@ class PasswordPolicy {
 
     // Verify the password policy.
     verifyPasswordPolicy() {
-        this.addUser.click({force:true})
+        this.openAddUser()
         cy.wait(2000)
         this.passPolycy1.should('have.text',testData.$policy1)
         this.passPolycy2.should('have.text',testData.$policy2)
@@ -148,7 +153,7 @@ class PasswordPolicy {
 
     // Put the expected password and verify.
     verifyPassword(){
-        this.addUser.click({force:true})
+        this.openAddUser()
         this.userAdminCheckBox.check()
         cy.wait(1000)
         this.emailTextBox.type(testData.$person_email)
@@ -165,7 +170,7 @@ class PasswordPolicy {
 
     // Cancel and delete the created user.
     deleteUser(){
-        this.people.click()
+        adminNav.open("people")
         this.searchUser.type(testData.$policy_username)
         this.filterUser.click()
         this.checkSearchedUser.check()

@@ -2,12 +2,17 @@ import 'cypress-iframe'
 import testData from './TestData'
 import content from './Content'
 import utility from './Utility'
+import adminNav from './AdminNav'
 
 class Article {
 
-    // Article page through mouse hover on admin tool bar.
+    // Article page through the admin sidebar.
     get articleLink() {
-        return cy.get(utility.$addContentMenu + "li:nth-child(1) > a")
+        return adminNav.label('article')
+    }
+
+    openCreateForm() {
+        return adminNav.open('article')
     }
 
     // Article author.
@@ -44,10 +49,8 @@ class Article {
 
     // Click and Verify.
     clickAndVerify() {
-        // Click on article link from mouse hover.
-        this.articleLink.click({
-            force: true
-        })
+        // Open the article creation form from the admin sidebar.
+        this.openCreateForm()
         // Title of the article page.
         content.pageTitle.should('have.text', 'Create Article')
         // Edit title input box should be visible.
@@ -66,15 +69,9 @@ class Article {
         this.articleAuthor.should("be.visible")
         // Save as option and its dropdown should be present.
         this.articleSaveAs.should("be.visible")
-        utility.saveAsDropdown.select('Draft', {
-            force: true
-        }).should('have.value', 'draft')
-        utility.saveAsDropdown.select('In review', {
-            force: true
-        }).should('have.value', 'review')
-        utility.saveAsDropdown.select('Published', {
-            force: true
-        }).should('have.value', 'published')
+        utility.selectSaveAsState('Draft')
+        utility.selectSaveAsState('In review')
+        utility.selectSaveAsState('Published')
         // Save article button should be present at the bottom.
         utility.save.should("be.visible")
     }

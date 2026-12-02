@@ -1,16 +1,21 @@
 import 'cypress-iframe'
 import utility from './Utility'
+import adminNav from './AdminNav'
 const testData = require("./TestData")
 
 class Taxonomy{
     // Get Taxonomy link.
     get taxonomyLink(){
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(3) > ul > li:nth-child(6) > a")
+        return adminNav.label('taxonomy')
+    }
+
+    open() {
+        return adminNav.open('taxonomy')
     }
 
     // Get add vocabulary button.
     get addVocabularyButton(){
-        return cy.get("#block-acquia-claro-local-actions > ul > li > a")
+        return cy.get("#block-claro-local-actions > ul > li > a")
     }
 
     // Get the name text field.
@@ -23,19 +28,20 @@ class Taxonomy{
         return cy.get("#edit-description")
     }
 
-    // Get Newly added vocabulary.
+    // Get Newly added vocabulary row.
     get newlyAddedVocab(){
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(3) > ul > li:nth-child(6) > ul > li:nth-child(7) > a")
+        return cy.contains('tr', testData.$vocab_name)
     }
 
     // Get delete link for added vocab.
     get deleteAddedVocab(){
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(3) > ul > li:nth-child(6) > ul > li:nth-child(7) > ul > li:nth-child(6) > a")
+        return cy.contains('tr', testData.$vocab_name)
+            .find(`a[aria-label="Delete ${testData.$vocab_name}"]`)
     }
 
     // Get link to add the term to the vocab.
     get addTermButton(){
-        return cy.get("#block-acquia-claro-local-actions > ul > li > a")
+        return cy.get("#block-claro-local-actions > ul > li > a")
     }
 
     // Get text box to add name to term.
@@ -45,7 +51,8 @@ class Taxonomy{
 
     // Get delete link for the term.
     get deleteTermLink(){
-        return cy.get("#taxonomy-overview-terms #taxonomy li.delete > a")
+        return cy.contains('tr', testData.$term_name)
+            .find(`a[aria-label="Delete ${testData.$term_name}"]`)
     }
 
     // Get newly added term to vocab.
@@ -60,7 +67,7 @@ class Taxonomy{
 
     // Create the vocabulary in the taxonomy.
     addVocabulary(){
-        this.taxonomyLink.click({force:true})
+        this.open()
         this.addVocabularyButton.click({force:true})
         // Name of the vocabulary.
         this.vocabName.type(testData.$vocab_name)
@@ -73,7 +80,9 @@ class Taxonomy{
 
     // Validate added vocabulary.
     validateAddedVocabulary(){
-        this.newlyAddedVocab.should('have.text',testData.$vocab_name)
+        // Drupal 11 redirects to the vocabulary overview after saving.
+        cy.location('pathname').should('include', '/admin/structure/taxonomy/manage/qa_test_vocab')
+        cy.contains('.messages__content', `Created new vocabulary ${testData.$vocab_name}.`)
     }
 
     // Add term to vocabulary.
@@ -89,25 +98,41 @@ class Taxonomy{
                 editor.setData(testData.$term_description)
             })
         });
-        utility.save.click()
+        // Drupal 11 keeps "Save" on the add form and offers "Save and go to
+        // list" for returning to the vocabulary overview.
+        cy.get('body').then(($body) => {
+            if ($body.find('#edit-overview').length > 0) {
+                cy.get('#edit-overview').click({ force: true })
+            } else {
+                utility.save.click()
+            }
+        })
     }
 
     // Validate term added to vocabulary.
     validateAddedTerm(){
-        this.newlyAddedVocab.click({force:true})
-        this.newlyAddedTerm.should('have.text',testData.$term_name)
+        cy.contains('table tbody tr', testData.$term_name).should('exist')
     }
 
     // Delete tem from vocabulary.
     deleteTerm(){
-        this.deleteTermLink.click({force:true})
-        this.deleteButtonTerm.click()
+        // The delete link is inside a collapsed operations menu, so navigate
+        // using the link target instead of force-clicking the hidden anchor.
+        this.deleteTermLink.then(($link) => {
+            cy.visit($link.prop('href'))
+        })
+        // The D11 delete confirmation is a normal page form, not a modal.
+        utility.save.click()
         cy.get(".messages-list .messages--status .messages__content").contains('Deleted term QA_term.')
     }
 
     // Delete vocabulary.
     deleteVocab(){
-        this.deleteAddedVocab.click({force:true})
+        // Return to the vocabulary list where the row delete link is rendered.
+        this.open()
+        this.deleteAddedVocab.then(($link) => {
+            cy.visit($link.prop('href'))
+        })
         utility.save.click()
         cy.get('.messages-list .messages--status .messages__content').contains("Your styles have been updated. Deleted vocabulary QA_Test_Vocab.")
     }
