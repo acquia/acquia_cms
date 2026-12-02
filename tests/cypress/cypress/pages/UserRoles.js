@@ -1,4 +1,5 @@
 import utility from './Utility'
+import adminNav from './AdminNav'
 const testData = require("./TestData")
 const passPolicy = require("./PasswordPolicy")
 
@@ -6,7 +7,11 @@ class UserRoles {
 
     // Get Add user link.
     get addUser() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(8) > ul > li:nth-child(1) > a")
+        return adminNav.label('addUser')
+    }
+
+    openAddUser() {
+        return adminNav.open('addUser')
     }
 
     // Get Admin Checkbox.
@@ -33,9 +38,7 @@ class UserRoles {
 
     // Create admin user.
     createAdminUser() {
-        this.addUser.click({
-            force: true
-        })
+        this.openAddUser()
         this.adminCheckBox.check()
         cy.wait(500)
         this.emailAdd.type(testData.$person_email)

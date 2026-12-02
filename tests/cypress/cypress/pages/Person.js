@@ -1,13 +1,18 @@
 import 'cypress-iframe'
 import content from './Content'
 import utility from './Utility'
+import adminNav from './AdminNav'
 const testData = require("./TestData")
 
 class Person {
 
-    // Get person's link through content dropdown.
+    // Get person's link through the admin sidebar.
     get personLink() {
-        return cy.get(utility.$addContentMenu + "li:nth-child(4) > a")
+        return adminNav.label('person')
+    }
+
+    openCreateForm() {
+        return adminNav.open('person')
     }
     // Get person's job title.
     get jobTitle() {
@@ -42,10 +47,8 @@ class Person {
 
     // Click and verify.
     clickAndVerify() {
-        // Click on person link from mouse hover.
-        this.personLink.click({
-            force: true
-        })
+        // Open the person creation form from the admin sidebar.
+        this.openCreateForm()
         // Title of the person page.
         content.pageTitle.should('have.text', 'Create Person')
         // Edit name box should be visible.
@@ -73,10 +76,8 @@ class Person {
 
     // Person - create.
     createPerson() {
-        // Click on person link from mouse hover.
-        this.personLink.click({
-            force: true
-        })
+        // Open the person creation form from the admin sidebar.
+        this.openCreateForm()
         //Input person name.
         utility.editTitle.type(testData.$content_title, {
             force: true

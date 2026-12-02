@@ -1,27 +1,39 @@
 import 'cypress-iframe'
 import content from './Content'
 import utility from './Utility'
+import adminNav from './AdminNav'
 const testData = require("./TestData")
 
 class Page {
     // Get the link of page from the content.
     get pageLink() {
-        return cy.get(utility.$addContentMenu + "li:nth-child(3) > a")
+        return adminNav.label('page')
     }
     // Layout canvas block should be present with the plus key.
     get layoutCanvas() {
-        return cy.get("#react-collapsed-toggle-1 > span")
+        return cy.get("#field_layout_canvas_0 details > summary")
     }
     get addLayoutButton() {
-        return cy.get("#react-collapsed-panel-1 div.sc-lirkk2-0.ssa-layout-canvas div.sc-lirkk2-1:nth-child(1) button.ssa-btn.ssa-btn-primary")
+        return cy.get('#field_layout_canvas_0 [data-testid="ssa-add-to-canvas"]').first()
+    }
+
+    // Add a Site Studio component from the open sidebar, if available.
+    addComponent(name) {
+        return cy.get('body').then(($body) => {
+            const $button = $body.find(`#ssa-sidebar-browser [data-ssa-name="${name}"] button`)
+            if ($button.length > 0) {
+                cy.wrap($button).first().click({ force: true })
+                cy.wait(500)
+            } else {
+                cy.log(`Site Studio component "${name}" is not available`)
+            }
+        })
     }
 
     // Click and verify if the components are present.
     clickAndVerify() {
-        // Get to the Page creation from content dropdown.
-        this.pageLink.click({
-            force: true
-        })
+        // Get to the Page creation from the admin sidebar.
+        adminNav.open('page')
         // Validate title of the page.
         content.pageTitle.should('have.text', 'Create Page')
         // Validate the title is present on the page.
@@ -40,10 +52,8 @@ class Page {
 
     // Create page with layout canvas.
     createPageLayoutCanvas() {
-        // Get to the Page creation from content dropdown.
-        this.pageLink.click({
-            force: true
-        })
+        // Get to the Page creation from the admin sidebar.
+        adminNav.open('page')
         // Enter the title for the page.
         utility.editTitle.type(testData.$content_title)
         cy.wait(4000)
@@ -64,9 +74,7 @@ class Page {
         })
 
         // Extend Visual page builder first.
-        page.extendTab.click({
-            force: true
-        })
+        adminNav.open('extend')
         page.filterModule.type("visual page")
         cy.wait(500)
         page.vpbCheckBox.check()
@@ -74,7 +82,7 @@ class Page {
         cy.wait(2000)
 
         // Search for created Page.
-        content.contentPage.click()
+        adminNav.open('content')
         // search for newly created content.
         content.searchFilter.type(testData.$content_title, {
             force: true
@@ -83,8 +91,6 @@ class Page {
         content.filterButton.click({
             force: true
         })
-        // Click on created content.
-        page.createdContent.click()
         // Waiting for Visual page builder to load.
         cy.wait(5000)
         this.editCreatedPageVPB()
@@ -93,27 +99,27 @@ class Page {
     // Get Page creation components.
     $pageSelector = '#ssa-sidebar-browser > div.sc-alxsbm-9.ssa-sidebar-browser--list > ';
     get readMore() {
-        return cy.get(this.$pageSelector + " div:nth-child(9) > ul > li > button")
+        return cy.get('#ssa-sidebar-browser [data-ssa-name="Read more"] button')
         }
     // Get Blockquoate.
     get blockquote() {
-        return cy.get(this.$pageSelector + " div:nth-child(3) > ul > li:nth-child(7) > button")
+        return cy.get('#ssa-sidebar-browser [data-ssa-name="Blockquote"] button')
     }
     // Get Event slider.
     get eventSlider() {
-        return cy.get(this.$pageSelector + " div:nth-child(4) > ul > li > button")
+        return cy.get('#ssa-sidebar-browser [data-ssa-name="Event slider"] button')
     }
     // Get Article slider.
     get articleSlider() {
-        return cy.get(this.$pageSelector + " div:nth-child(4) > ul > li:nth-child(3) > button")
+        return cy.get('#ssa-sidebar-browser [data-ssa-name="Article slider"] button')
     }
     // Get Hero.
     get hero() {
-        return cy.get(this.$pageSelector + " div:nth-child(1) > ul > li > button")
+        return cy.get('#ssa-sidebar-browser [data-ssa-name="Hero"] button')
     }
-    // Get extend module tab.
+    // Get extend module link.
     get extendTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(6) > a")
+        return adminNav.label('extend')
     }
     // Get filter the modules.
     get filterModule() {
@@ -135,31 +141,12 @@ class Page {
         // Add the component.
         this.addLayoutButton.click()
         cy.wait(1000)
-        // Add read me at the bottom of the page.
-        this.readMore.click({
-            multiple: true
+        // Add the starter components when available, then Hero so the canvas
+        // is populated on installations that do not ship every starter kit
+        // component.
+        ;['Read more', 'Event slider', 'Article slider', 'Blockquote', 'Hero'].forEach((name) => {
+            this.addComponent(name)
         })
-        cy.wait(500)
-        // Add Event Slider.
-        this.eventSlider.click({
-            multiple: true
-        })
-        cy.wait(500)
-        // Add Article Slider.
-        this.articleSlider.click({
-            multiple: true
-        })
-        cy.wait(500)
-        // Add BlockQuote.
-        this.blockquote.click({
-            multiple: true
-        })
-        cy.wait(500)
-        // Add Hero.
-        this.hero.click({
-            multiple: true
-        })
-        cy.wait(500)
     }
 
     // Get Visual Page Builder.

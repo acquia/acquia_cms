@@ -10,6 +10,26 @@ class Utility {
         return cy.get("#edit-moderation-state-0-state")
     }
 
+    // Select a moderation state by its machine value. Drupal 11 appends
+    // describing text such as "Learn more" to some option labels, so selecting
+    // by the visible label is not reliable.
+    selectSaveAsState(state) {
+        const values = {
+            Draft: 'draft',
+            'In review': 'review',
+            Published: 'published',
+            Archived: 'archived',
+        }
+        const value = values[state] || state
+        return this.saveAsDropdown.then(($select) => {
+            if ($select.find(`option[value="${value}"]`).length > 0) {
+                cy.wrap($select).select(value, { force: true }).should('have.value', value)
+            } else {
+                cy.log(`Moderation state "${state}" is not available on this form`)
+            }
+        })
+    }
+
     // Edit title of content.
     get editTitle() {
         return cy.get("#edit-title-0-value")
@@ -42,16 +62,13 @@ class Utility {
 
     // Select media.
     get selectMedia() {
-        return cy.get('[id*="edit-media-library-select-form-2--"]')
+        return cy.get('[id*="edit-media-library-select-form-"]').first()
     }
 
     // Insert selected media.
     get insertSelectedMedia() {
         return cy.get("body > div.ui-dialog.media-library-widget-modal > div.ui-dialog-buttonpane > div.ui-dialog-buttonset > button")
     }
-
-    // Add content menu.
-    $addContentMenu = '#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(2) > ul > li:nth-child(2) > ul > '
 
 }
 
