@@ -134,8 +134,14 @@ trait PermissionsTrait {
     return $module_permissions;
   }
 
+  /**
+   *
+   */
   abstract public static function providerRoleExistNotExist(): array;
 
+  /**
+   *
+   */
   abstract public static function providerBasicPermissions(): array;
 
 }

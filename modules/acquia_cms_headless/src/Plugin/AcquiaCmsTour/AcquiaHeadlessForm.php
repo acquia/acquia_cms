@@ -48,7 +48,7 @@ class AcquiaHeadlessForm extends AcquiaCmsDashboardBase {
   protected $starterkitNextjsService;
 
   /**
-   * Provides nextjs status..
+   * Provides nextjs status.
    *
    * @var bool
    */

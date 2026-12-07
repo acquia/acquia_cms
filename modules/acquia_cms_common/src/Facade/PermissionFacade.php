@@ -143,7 +143,6 @@ class PermissionFacade implements ContainerInjectionInterface {
       'access content overview',
       'access media overview',
       'use editorial transition create_new_draft',
-      'use editorial transition review',
       'use moderation dashboard',
       'use moderation sidebar',
       'view latest version',

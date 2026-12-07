@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\acquia_cms_starter\Hook;
 
+use Drupal\Core\DrupalKernelInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Extension\ModuleInstallerInterface;
@@ -11,7 +12,6 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
  * Hook implementations for acquia_cms_starter.
@@ -28,7 +28,7 @@ class AcquiaCmsStarterHooks {
     protected MessengerInterface $messenger,
     protected ModuleHandlerInterface $moduleHandler,
     #[Autowire(service: 'kernel')]
-    protected KernelInterface $kernel,
+    protected DrupalKernelInterface $kernel,
     protected ModuleInstallerInterface $moduleInstaller,
   ) {}
 

@@ -11,8 +11,8 @@ CONTENTS OF THIS FILE
 
 # Introduction
 
-Provides an unstructured Page content type and related configuration with out-of-the-box
-support for Acquia Site Studio's visual page builder.
+Provides an unstructured Page content type and related configuration with
+out-of-the-box support for Acquia Site Studio's visual page builder.
 
 User-facing documentation for Acquia CMS lives on
 [Acquia's documentation website](https://docs.acquia.com).
@@ -40,8 +40,9 @@ Require Acquia CMS Page.
 
 `composer require drupal/acquia_cms_page`
 
-#Configuration
-This module is pre-configured to provide a Page content type using Acquia Site Studio.
+# Configuration
+This module is pre-configured to provide a Page content type
+using Acquia Site Studio.
 
 # Maintainers
 Current maintainers:
@@ -56,10 +57,11 @@ This project has been sponsored by:
 
 Copyright (C) 2021 Acquia, Inc.
 
-This program is free software: you can redistribute it and/or modify it under
-the terms of the GNU General Public License version 2 as published by the Free
-Software Foundation.
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License version 2 as published by
+the Free Software Foundation.
 
-This program is distributed in the hope that it will be useful, but WITHOUT
-ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.

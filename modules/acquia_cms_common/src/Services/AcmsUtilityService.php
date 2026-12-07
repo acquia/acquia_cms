@@ -3,8 +3,13 @@
 namespace Drupal\acquia_cms_common\Services;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Config\StorageCacheInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\State\StateInterface;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Defines a service for ACMS.
@@ -37,7 +42,6 @@ class AcmsUtilityService {
    * @see acquia_cms_place_modules_installed()
    * @see acquia_cms_search_modules_installed()
    */
-
   protected static $modulePreinstallTriggered;
 
   /**
@@ -48,6 +52,34 @@ class AcmsUtilityService {
   protected $state;
 
   /**
+   * The module extension list.
+   *
+   * @var \Drupal\Core\Extension\ModuleExtensionList
+   */
+  protected $moduleExtensionList;
+
+  /**
+   * The config storage.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configStorage;
+
+  /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
+   * The logger factory.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelFactoryInterface
+   */
+  protected $loggerFactory;
+
+  /**
    * Constructs a new AcmsService object.
    *
    * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
@@ -56,11 +88,31 @@ class AcmsUtilityService {
    *   The config factory.
    * @param \Drupal\Core\State\StateInterface $state
    *   The state service.
+   * @param \Drupal\Core\Extension\ModuleExtensionList $moduleExtensionList
+   *   The module extension list.
+   * @param \Drupal\Core\Config\StorageCacheInterface $config_storage
+   *   The config storage.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager.
+   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
+   *   The logger factory.
    */
-  public function __construct(ModuleHandlerInterface $moduleHandler, ConfigFactoryInterface $config_factory, StateInterface $state) {
+  public function __construct(
+    ModuleHandlerInterface $moduleHandler,
+    ConfigFactoryInterface $config_factory,
+    StateInterface $state,
+    ModuleExtensionList $moduleExtensionList,
+    StorageCacheInterface $config_storage,
+    EntityTypeManagerInterface $entity_type_manager,
+    LoggerChannelFactoryInterface $logger_factory,
+  ) {
     $this->moduleHandler = $moduleHandler;
     $this->configFactory = $config_factory;
     $this->state = $state;
+    $this->moduleExtensionList = $moduleExtensionList;
+    $this->configStorage = $config_storage;
+    $this->entityTypeManager = $entity_type_manager;
+    $this->loggerFactory = $logger_factory;
   }
 
   /**
@@ -319,7 +371,8 @@ class AcmsUtilityService {
           if (!in_array('<drupal-media data-align data-caption title>', $plugins['ckeditor5_sourceEditing']['allowed_tags'])) {
             $plugins['ckeditor5_sourceEditing']['allowed_tags'][] = '<drupal-media data-align data-caption title>';
           }
-          if ($plugins['media_media']['allow_view_mode_override'] === FALSE) {
+          if (isset($plugins['media_media']['allow_view_mode_override']) &&
+            $plugins['media_media']['allow_view_mode_override'] === FALSE) {
             $plugins['media_media']['allow_view_mode_override'] = TRUE;
           }
           $editorObject->setSettings($settings)->save();

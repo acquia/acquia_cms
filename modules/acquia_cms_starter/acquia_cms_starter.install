@@ -5,8 +5,8 @@
  * Contains installation and update hooks for Acquia CMS Starter.
  */
 
-use Drupal\acquia_cms_starter\Install\Requirements\AcquiaCmsStarterRequirements;
-use Drupal\Core\Extension\Requirement\RequirementSeverity;
+use Drupal\Core\Extension\InstallRequirementsInterface;
+use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
 
 /**
  * Implements hook_requirements().
@@ -16,13 +16,7 @@ function acquia_cms_starter_requirements(string $phase) : array {
 
   $requirements = [];
 
-  if ($phase === 'install') {
-
-    // On Drupal 11.2+, InstallRequirementsInterface::getRequirements() can be
-    // called directly; on 10.3–11.1 RequirementSeverity does not exist yet.
-    if (class_exists(RequirementSeverity::class)) {
-      return AcquiaCmsStarterRequirements::getRequirements();
-    }
+  if ($phase === 'install' && !class_exists(InstallRequirementsInterface::class)) {
 
     // Fallback for Drupal 10.3 – 11.1.
     // Block install if the Google Maps API keys aren't set in the Geocoder
