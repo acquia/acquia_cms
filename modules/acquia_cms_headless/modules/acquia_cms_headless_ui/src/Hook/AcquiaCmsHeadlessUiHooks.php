@@ -126,7 +126,7 @@ class AcquiaCmsHeadlessUiHooks {
         '#process' => $this->elementInfo->getInfoProperty($form['#type'], '#process',),
       ];
     }
-    $form['#process'] = 'acquia_cms_headless_ui_process_node_type_workflow_options';
+    $form['#process'][] = 'acquia_cms_headless_ui_process_node_type_workflow_options';
   }
 
   /**
@@ -186,7 +186,7 @@ class AcquiaCmsHeadlessUiHooks {
         '#process' => $this->elementInfo->getInfoProperty($options['#type'], '#process',),
       ];
     }
-    $options['#process'] = 'acquia_cms_headless_ui_process_node_type_workflow_options';
+    $options['#process'][] = 'acquia_cms_headless_ui_process_node_type_workflow_options';
   }
 
   /**
@@ -367,7 +367,7 @@ class AcquiaCmsHeadlessUiHooks {
     unset($items['home']);
 
     if (isset($items['administration'])) {
-      $items['administration']['tray']['#attached']['library'] = 'acquia_cms_headless_ui/toolbar';
+      $items['administration']['tray']['#attached']['library'][] = 'acquia_cms_headless_ui/toolbar';
     }
   }
 
