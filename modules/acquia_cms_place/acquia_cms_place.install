@@ -5,31 +5,6 @@
  * Install, update and uninstall functions for the acquia_cms_place module.
  */
 
-use Drupal\user\RoleInterface;
-
-/**
- * Implements hook_content_model_role_presave_alter().
- */
-function acquia_cms_place_content_model_role_presave_alter(RoleInterface &$role) {
-  switch ($role->id()) {
-    case 'content_author':
-      foreach ([
-        'create place content',
-        'edit own place content',
-        'delete own place content',
-      ] as $permission) {
-        $role->grantPermission($permission);
-      }
-      break;
-
-    case 'content_editor':
-      foreach (['edit any place content', 'delete any place content'] as $permission) {
-        $role->grantPermission($permission);
-      }
-      break;
-  }
-}
-
 /**
  * Implements hook_module_preinstall().
  */
@@ -115,7 +90,7 @@ function acquia_cms_place_update_8002() {
   }
 
   // Add referenced image view mode.
-  _acquia_cms_common_rewrite_configuration('core.entity_view_display.node.place.referenced_image', 'acquia_cms_place');
+  \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration('core.entity_view_display.node.place.referenced_image', 'acquia_cms_place');
 
 }
 

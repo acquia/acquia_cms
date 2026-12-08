@@ -1,3 +1,8 @@
 services:
+  _defaults:
+    autowire: true
+
   acquia_cms_event.default_content_event_update:
     class: Drupal\acquia_cms_event\DefaultContentEventUpdate
+
+  Drupal\acquia_cms_event\Hook\AcquiaCmsEventHooks: ~

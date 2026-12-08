@@ -1,4 +1,7 @@
 services:
+  _defaults:
+    autowire: true
+
   acquia_cms_headless.starterkit_nextjs:
     class: Drupal\acquia_cms_headless\Service\StarterkitNextjsService
     arguments:
@@ -10,6 +13,8 @@ services:
       - '%site.path%'
       - '@file_system'
       - '@request_stack'
+  Drupal\acquia_cms_headless\Service\StarterkitNextjsService: '@acquia_cms_headless.starterkit_nextjs'
+
   plugin.manager.acquia_cms_headless:
     class: Drupal\acquia_cms_headless\AcquiaCmsHeadlessManager
     parent: default_plugin_manager
@@ -27,3 +32,5 @@ services:
     arguments: ['@acquia_cms_headless.starterkit_nextjs']
     tags:
       - { name: event_subscriber }
+
+  Drupal\acquia_cms_headless\Hook\AcquiaCmsHeadlessHooks: ~

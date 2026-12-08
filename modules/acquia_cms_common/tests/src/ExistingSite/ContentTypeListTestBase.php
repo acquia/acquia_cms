@@ -11,6 +11,7 @@ use Drupal\node\NodeInterface;
 use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\Tests\acquia_cms_common\Traits\AssertLinksTrait;
 use Drupal\Tests\acquia_cms_common\Traits\SetBackendAvailabilityTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use weitzman\DrupalTestTraits\ExistingSiteBase;
 
 /**
@@ -201,6 +202,7 @@ abstract class ContentTypeListTestBase extends ExistingSiteBase {
    *
    * @dataProvider permissionProvider
    */
+  #[DataProvider('permissionProvider')]
   public function testListPage(?array $permissions = NULL) {
     if (isset($permissions)) {
       $account = $this->createUser($permissions);
@@ -301,6 +303,7 @@ abstract class ContentTypeListTestBase extends ExistingSiteBase {
    *
    * @dataProvider permissionProvider
    */
+  #[DataProvider('permissionProvider')]
   public function testFallback(?array $permissions = NULL) {
     // Simulate an unavailable search backend, which is the only condition under
     // which we display the fallback view.

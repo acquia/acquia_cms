@@ -3,6 +3,9 @@
 namespace Drupal\Tests\acquia_cms_support\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests integration with Acquia configuration synchronisation.
@@ -13,6 +16,12 @@ use Drupal\Tests\BrowserTestBase;
  * @group push
  * @group pr
  */
+#[Group('acquia_cms')]
+#[Group('acquia_cms_support')]
+#[Group('risky')]
+#[Group('push')]
+#[Group('pr')]
+#[RunTestsInSeparateProcesses]
 class AcquiaCmsConfigSyncTest extends BrowserTestBase {
 
   /**
@@ -152,6 +161,7 @@ class AcquiaCmsConfigSyncTest extends BrowserTestBase {
    * @throws \Drupal\Core\Entity\EntityStorageException
    * @throws \Behat\Mink\Exception\ExpectationException
    */
+  #[DataProvider('providerAcquiaConfigSyncPagesForNonAdmin')]
   public function testAcquiaConfigSyncPagesForNonAdmin(?array $roles) {
     if (isset($roles)) {
       $account = $this->createUser();

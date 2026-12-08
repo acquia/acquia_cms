@@ -1,4 +1,7 @@
 services:
+  _defaults:
+    autowire: true
+
   plugin.manager.acquia_cms_tour:
     class: Drupal\acquia_cms_tour\AcquiaCmsTourManager
     parent: default_plugin_manager
@@ -8,5 +11,9 @@ services:
     parent: default_plugin_manager
 
   acquia_cms_tour.starter_kit:
-    class:  Drupal\acquia_cms_tour\Services\StarterKitService
+    class: Drupal\acquia_cms_tour\Services\StarterKitService
     arguments: ['@module_installer', '@theme_installer', '@config.factory', '@extension.list.module']
+
+  Drupal\acquia_cms_tour\Services\StarterKitService: '@acquia_cms_tour.starter_kit'
+
+  Drupal\acquia_cms_tour\Hook\AcquiaCmsTourHooks: ~

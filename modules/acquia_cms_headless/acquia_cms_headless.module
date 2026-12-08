@@ -5,29 +5,22 @@
  * Contains hook implementations for the acquia_cms_headless module.
  */
 
+use Drupal\acquia_cms_headless\Hook\AcquiaCmsHeadlessHooks;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\user\RoleInterface;
 
 /**
  * Implements hook_content_model_role_presave_alter().
  */
+#[LegacyHook]
 function acquia_cms_headless_content_model_role_presave_alter(RoleInterface &$role) {
-  $role_id = $role->id();
-  switch ($role->id()) {
-    case 'content_administrator':
-    case 'content_author':
-    case 'content_editor':
-      $user = user_load_by_name('headless');
-      $user->addRole($role_id);
-      $user->save();
-      break;
-  }
+  \Drupal::service(AcquiaCmsHeadlessHooks::class)->contentModelRolePresaveAlter($role);
 }
 
 /**
  * Implements hook_field_formatter_info_alter().
  */
+#[LegacyHook]
 function acquia_cms_headless_field_formatter_info_alter(&$info) {
-  if (isset($info['oembed'])) {
-    $info['oembed']['class'] = 'Drupal\acquia_cms_headless\Plugin\Field\FieldFormatter\OEmbedAdvanceFormatter';
-  }
+  \Drupal::service(AcquiaCmsHeadlessHooks::class)->fieldFormatterInfoAlter($info);
 }

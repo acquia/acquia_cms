@@ -28,6 +28,7 @@ class AcquiaCmsHeadlessManager extends DefaultPluginManager {
       $namespaces,
       $module_handler,
       'Drupal\acquia_cms_headless\AcquiaCmsHeadlessInterface',
+      'Drupal\acquia_cms_headless\Attribute\AcquiaCmsHeadless',
       'Drupal\acquia_cms_headless\Annotation\AcquiaCmsHeadless'
     );
     $this->alterInfo('acquia_cms_headless_info');

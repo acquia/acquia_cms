@@ -5,115 +5,127 @@
  * Contains hook implementations for common, shared Acquia CMS functionality.
  */
 
-use Acquia\DrupalEnvironmentDetector\AcquiaDrupalEnvironmentDetector as Environment;
-use Drupal\acquia_cms_common\Facade\MetatagFacade;
-use Drupal\acquia_cms_common\Facade\PermissionFacade;
-use Drupal\acquia_cms_common\Facade\SitemapFacade;
-use Drupal\acquia_cms_common\Facade\WorkflowFacade;
-use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\acquia_cms_common\Hook\AcquiaCmsCommonHooks;
+use Drupal\acquia_cms_common\Hook\AcquiaCmsCommonThemeHooks;
 use Drupal\Core\Breadcrumb\Breadcrumb;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Installer\InstallerKernel;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\editor\Entity\Editor;
-use Drupal\imce\Imce;
 use Drupal\node\NodeTypeInterface;
+use Drupal\user\RoleInterface;
 use Symfony\Component\Yaml\Yaml;
+
+/**
+ * Implements hook_config_schema_info_alter().
+ */
+#[LegacyHook]
+function acquia_cms_common_config_schema_info_alter(&$definitions) {
+  \Drupal::service(AcquiaCmsCommonHooks::class)->configSchemaInfoAlter($definitions);
+}
+
+/**
+ * Implements hook_content_model_role_presave_alter().
+ */
+#[LegacyHook]
+function acquia_cms_common_content_model_role_presave_alter(RoleInterface &$role) {
+  \Drupal::service(AcquiaCmsCommonHooks::class)->contentModelRolePresaveAlter($role);
+}
 
 /**
  * Implements hook_form_FORM_ID_alter().
  */
+#[LegacyHook]
 function acquia_cms_common_form_user_login_form_alter(array &$form) {
-  if (Drupal::config('acquia_cms_common.settings')->get('user_login_redirection')) {
-    $form['#submit'][] = '\Drupal\acquia_cms_common\RedirectHandler::submitForm';
-  }
+  \Drupal::service(AcquiaCmsCommonHooks::class)->formUserLoginFormAlter($form);
 }
 
 /**
  * Implements hook_ENTITY_TYPE_insert() for node types.
  */
+#[LegacyHook]
 function acquia_cms_common_node_type_insert(NodeTypeInterface $node_type) {
-  Drupal::classResolver(WorkflowFacade::class)->addNodeType($node_type);
-  Drupal::classResolver(MetatagFacade::class)->addNodeType($node_type);
-  Drupal::classResolver(SitemapFacade::class)->enableSitemap($node_type);
+  \Drupal::service(AcquiaCmsCommonHooks::class)->nodeTypeInsert($node_type);
 }
 
 /**
  * Implements hook_preprocess_HOOK() for html.
  */
+#[LegacyHook]
 function acquia_cms_common_preprocess_html(&$variables) {
-  $path = Drupal::service('path.current')->getPath();
-  if (\Drupal::moduleHandler()->moduleExists('imce') && Imce::access() && $path == '/imce') {
-    $variables['attributes']['class'][] = 'acquia-cms';
-    $variables['#attached']['library'][] = 'acquia_cms_common/imce';
-  }
+  \Drupal::service(AcquiaCmsCommonThemeHooks::class)->preprocessHtml($variables);
 }
 
 /**
- * Implements hook_form_alter() for html.
+ * Implements hook_form_alter().
  */
+#[LegacyHook]
 function acquia_cms_common_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  if ($form_id == 'views_exposed_form') {
-    $form['edit-keywords-label'] = [
-      '#type' => 'markup',
-      '#markup' => '<label for="edit-keywords" class="visually-hidden">' . t('Search') . '</label>',
-      '#allowed_tags' => [
-        'label',
-      ],
-    ];
-  }
+  \Drupal::service(AcquiaCmsCommonHooks::class)->formAlter($form, $form_state, (string) $form_id);
 }
 
 /**
  * Implements hook_views_data().
  */
+#[LegacyHook]
 function acquia_cms_common_views_data() {
-  return [
-    'views' => [
-      'main_listing_pages_view' => [
-        'title' => t('Main listing pages - Text area'),
-        'help' => t('Insert a text area inside a main view listing pages if the search server is available. If the view is not based on a Search API index, this behaves like a standard text area.'),
-        'area' => [
-          'id' => 'main_listing_pages_view',
-        ],
-      ],
-    ],
-  ];
+  return \Drupal::service(AcquiaCmsCommonHooks::class)->viewsData();
 }
 
 /**
  * Implements hook_theme().
  */
+#[LegacyHook]
 function acquia_cms_common_theme($existing, $type, $theme, $path) {
-  return [
-    'status_report_general_info_starter_kit' => [
-      'template' => 'status-report-general-info-starter-kit',
-      'path' => $path . '/templates',
-      'variables' => [
-        'acquia_cms' => NULL,
-      ],
-    ],
-    'page__system__403' => [
-      'template' => 'page--system--403',
-      'path' => $path . '/templates',
-      'variables' => [
-        'headline' => t('Access denied!'),
-        'message' => t('You are not authorized to access this page.'),
-        'button_home' => t('Back to home'),
-        'button_search' => NULL,
-      ],
-    ],
-    'page__system__404' => [
-      'template' => 'page--system--404',
-      'path' => $path . '/templates',
-      'variables' => [
-        'headline' => t('Whoops!'),
-        'message' => t("We can't find the page you are looking for. You may find what you need on the home page:"),
-        'button_home' => t('Back to home'),
-        'button_search' => NULL,
-      ],
-    ],
-  ];
+  return \Drupal::service(AcquiaCmsCommonThemeHooks::class)->theme($existing, $type, $theme, $path);
+}
+
+/**
+ * Implements hook_mail_alter().
+ */
+#[LegacyHook]
+function acquia_cms_common_mail_alter(&$message) {
+  \Drupal::service(AcquiaCmsCommonHooks::class)->mailAlter($message);
+}
+
+/**
+ * Implements hook_library_info_alter().
+ */
+#[LegacyHook]
+function acquia_cms_common_library_info_alter(array &$libraries, $module) {
+  \Drupal::service(AcquiaCmsCommonHooks::class)->libraryInfoAlter($libraries, (string) $module);
+}
+
+/**
+ * Implements hook_system_breadcrumb_alter().
+ */
+#[LegacyHook]
+function acquia_cms_common_system_breadcrumb_alter(Breadcrumb &$breadcrumb, RouteMatchInterface $route_match, array $context) {
+  \Drupal::service(AcquiaCmsCommonHooks::class)->systemBreadcrumbAlter($breadcrumb, $route_match, $context);
+}
+
+/**
+ * Implements hook_preprocess_template().
+ */
+#[LegacyHook]
+function acquia_cms_common_preprocess_status_report_general_info(&$variables) {
+  \Drupal::service(AcquiaCmsCommonThemeHooks::class)->preprocessStatusReportGeneralInfo($variables);
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+#[LegacyHook]
+function acquia_cms_common_modules_installed($modules, $is_syncing) {
+  \Drupal::service(AcquiaCmsCommonHooks::class)->modulesInstalled($modules, (bool) $is_syncing);
+}
+
+/**
+ * Prepares variables for maintenance page templates.
+ */
+#[LegacyHook]
+function acquia_cms_common_preprocess_maintenance_page(array &$variables) {
+  \Drupal::service(AcquiaCmsCommonThemeHooks::class)->preprocessMaintenancePage($variables);
 }
 
 /**
@@ -123,16 +135,17 @@ function acquia_cms_common_theme($existing, $type, $theme, $path) {
  *   The name of configuration.
  * @param string $module
  *   The name of module.
+ *
+ * @deprecated in acquia_cms_common:3.4.0 and is removed from
+ * acquia_cms_common:4.0.0. Use
+ * \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration()
+ * instead.
  */
 function _acquia_cms_common_rewrite_configuration(string $config, string $module) {
-  $module_path = \Drupal::service('extension.list.module')->getPath($module);
-  $module_path .= '/config/optional/' . $config . '.yml';
-  $content = file_get_contents($module_path);
-  $parsed_yml = Yaml::parse($content);
-
-  $active_storage = \Drupal::service('config.storage');
-  $active_storage->write($config, $parsed_yml);
+  @trigger_error(__FUNCTION__ . "() is deprecated. Use \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration() instead.", E_USER_DEPRECATED);
+  \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration($config, $module);
 }
+
 
 /**
  * Helper function to update views display_options's style.
@@ -147,25 +160,16 @@ function _acquia_cms_common_rewrite_configuration(string $config, string $module
  * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
  * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
  * @throws \Drupal\Core\Entity\EntityStorageException
+ *
+ * @deprecated in acquia_cms_common:3.4.0 and is removed from
+ * acquia_cms_common:4.0.0. Use
+ * \Drupal::service('acquia_cms_common.utility')->updateViewDisplayOptionsStyle()
+ * instead.
+ *
  */
 function _acquia_cms_common_update_view_display_options_style(string $view_name, string $display_id = 'default', ?string $views_template = NULL) {
-  /** @var \Drupal\Core\Entity\EntityStorageInterface $view_storage */
-  $view_storage = \Drupal::entityTypeManager()->getStorage('view');
-  /** @var \Drupal\views\ViewEntityInterface $view */
-  $view = $view_storage->load($view_name);
-  if (!$view) {
-    return;
-  }
-  $display = &$view->getDisplay($display_id);
-  $style_type = $display['display_options']['style']['type'] ?? NULL;
-  if ($style_type && $style_type !== 'cohesion_layout') {
-    $display['display_options']['style']['type'] = 'cohesion_layout';
-    $display['display_options']['style']['options'] = [
-      'views_template' => $views_template ?? 'view_tpl_' . $view_name,
-      'master_template' => 'master_template_boxed',
-    ];
-    $view_storage->save($view);
-  }
+  @trigger_error(__FUNCTION__ . "() is deprecated. Use \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration() instead.", E_USER_DEPRECATED);
+  \Drupal::service('acquia_cms_common.utility')->updateViewDisplayOptionsStyle($view_name, $display_id, $views_template);
 }
 
 /**
@@ -177,232 +181,15 @@ function _acquia_cms_common_update_view_display_options_style(string $view_name,
  *   The configuration name which needs to be updated.
  * @param array $configurations
  *   An array of drupal configurations.
+ *
+ * @deprecated in acquia_cms_common:3.4.0 and is removed from
+ * acquia_cms_common:4.0.0. Use
+ * \Drupal::service('acquia_cms_common.utility')->updatePageConfigurations()
+ * instead.
  */
 function _acquia_cms_common_update_page_configurations(string $config_name, array $configurations) {
-  $configFactory = \Drupal::service('config.factory');
-  $config = $configFactory->getEditable($config_name);
-  $need_save = FALSE;
-  if ($config) {
-    foreach ($configurations as $key => $value) {
-      if ($config->get($key) != $value) {
-        $config->set($key, $value);
-        $need_save = TRUE;
-      }
-    }
-    // Only save if there's changes in value.
-    if ($need_save) {
-      $config->save();
-    }
-  }
-}
-
-/**
- * Implements hook_mail_alter().
- */
-function acquia_cms_common_mail_alter(&$message) {
-  if (strpos($message['key'], 'template::') === 0) {
-    if ((!empty($message['from'])) && ($message['from'] === 'no-reply@example.com')) {
-      $message['send'] = 'false';
-    }
-  }
-}
-
-/**
- * Implements hook_library_info_alter().
- */
-function acquia_cms_common_library_info_alter(array &$libraries, $module) {
-  if ($module === 'eu_cookie_compliance' && isset($libraries['eu_cookie_compliance_default'])) {
-    $acquia_cms_common_path = \Drupal::service('extension.path.resolver')->getPath('module', 'acquia_cms_common');
-    $libraries['eu_cookie_compliance_default']['css']['state'] = [
-      '/' . $acquia_cms_common_path . '/css/cookie-compliance.css' => [],
-    ];
-  }
-}
-
-/**
- * Implements hook_system_breadcrumb_alter().
- *
- * This fixes the issue: https://www.drupal.org/project/drupal/issues/3220437.
- *
- * @todo Remove below & tests (NodeBreadcrumbTest) code once we have the stable working
- * patch for this issue.
- */
-function acquia_cms_common_system_breadcrumb_alter(Breadcrumb &$breadcrumb, RouteMatchInterface $route_match, array $context) {
-  if ($route_match->getRouteName() == "node.add" || $route_match->getRouteName() == "entity.node.edit_form") {
-    foreach ($breadcrumb->getLinks() as &$link) {
-      if (!$link->getText() && $link->getUrl()->getRouteName() == "view.frontpage.page_1") {
-        $link->setText(t("Node"));
-        break;
-      }
-    }
-    $breadcrumb->addCacheTags(['config:views.view.frontpage']);
-  }
-}
-
-/**
- * Implements hook_preprocess_template().
- */
-function acquia_cms_common_preprocess_status_report_general_info(&$variables) {
-
-  if ($starter_kit = \Drupal::service('acquia_cms_common.utility')->getStarterKit()) {
-    // Store selected starter kit into the variable.
-    $starter_kit_template = [
-      '#theme' => 'status_report_general_info_starter_kit',
-      '#acquia_cms' => [
-        'starter_kit' => $starter_kit,
-      ],
-    ];
-    $renderer = \Drupal::service('renderer');
-    $starter_kit_element = DeprecationHelper::backwardsCompatibleCall(
-      \Drupal::VERSION,
-      '10.3.0',
-      fn () => $renderer->renderInIsolation($starter_kit_template),
-      fn () => $renderer->renderPlain($starter_kit_template),
-    );
-
-    $variables['drupal']['description'] = [
-      '#markup' => isset($variables['drupal']['description']) ? $starter_kit_element . $variables['drupal']['description'] : $starter_kit_element,
-    ];
-  }
-}
-
-/**
- * Implements hook_modules_installed().
- */
-function acquia_cms_common_modules_installed($modules, $is_syncing) {
-  if (!$is_syncing) {
-    $module_handler = \Drupal::service('module_handler');
-    $config_factory = \Drupal::configFactory();
-    if (in_array('imagemagick', $modules) && Environment::isAhEnv()) {
-
-      $config_factory->getEditable('imagemagick.settings')
-        ->set('path_to_binaries', '/usr/bin/')
-        ->save();
-      $config_factory->getEditable('system.image')
-        ->set('toolkit', 'imagemagick')
-        ->save();
-    }
-    $content_model_modules = [
-      'acquia_cms_article',
-      'acquia_cms_dam',
-      'acquia_cms_event',
-      'acquia_cms_page',
-      'acquia_cms_person',
-      'acquia_cms_place',
-    ];
-    $media_modules = [
-      'acquia_cms_audio',
-      'acquia_cms_video',
-      'acquia_cms_image',
-      'acquia_cms_document',
-    ];
-    $roles_to_create = $roles_to_update = [];
-    if (count(array_intersect($content_model_modules, $modules)) > 0) {
-      $roles_to_create = [
-        'content_administrator',
-        'content_author',
-        'content_editor',
-      ];
-    }
-    if (count(array_intersect($media_modules, $modules)) > 0) {
-      $roles = [
-        'content_author',
-        'content_editor',
-      ];
-      $roles_to_update = array_merge($roles_to_update, array_diff($roles, $roles_to_update));
-    }
-    if (in_array('acquia_cms_site_studio', $modules)) {
-      $roles = [
-        'content_administrator',
-        'content_author',
-        'content_editor',
-        'site_builder',
-      ];
-      $roles_to_update = array_merge($roles_to_update, array_diff($roles, $roles_to_update));
-    }
-    if (in_array('shield', $modules) || in_array('honeypot', $modules) || in_array('recaptcha', $modules)) {
-      $roles = [
-        'user_administrator',
-      ];
-      $roles_to_update = array_merge($roles_to_update, array_diff($roles, $roles_to_update));
-    }
-
-    /** @var \Drupal\Core\Config\ConfigInstallerInterface $config_installer */
-    $config_installer = \Drupal::service('config.installer');
-    $modules_extension_list = \Drupal::service('extension.list.module');
-    if ($roles_to_create || $roles_to_update) {
-      $permission_facade = Drupal::classResolver(PermissionFacade::class);
-      if ($roles_to_create) {
-        foreach ($roles_to_create as $role) {
-          $permission_facade->createOrUpdateRole($role);
-          // As we are programmatically creating the below roles,
-          // after any of the content model module is installed:
-          // - content_administrator
-          // - content_author
-          // - content_editor
-          // So we need to make sure that we also import the other optional
-          // configurations which is dependent on any of these roles.
-          $config_installer->installOptionalConfig(NULL, ['config' => "user.role.$role"]);
-        }
-      }
-      if ($roles_to_update) {
-        // We need to update only those roles, which are not created earlier.
-        $roles_to_update = array_diff($roles_to_update, $roles_to_create);
-        foreach ($roles_to_update as $role) {
-          $permission_facade->updateRole($role);
-        }
-      }
-    }
-
-    // Prevent installation of site studio package on module install
-    // during site installation from other modules, this causes issue.
-    $cohesion_settings = $config_factory->get('cohesion.settings');
-    if (!InstallerKernel::installationAttempted() &&
-    $cohesion_settings->get('api_key') &&
-    $cohesion_settings->get('organization_key')) {
-
-      $acms_modules = [
-        'acquia_cms_article',
-        'acquia_cms_audio',
-        'acquia_cms_dam',
-        'acquia_cms_event',
-        'acquia_cms_image',
-        'acquia_cms_page',
-        'acquia_cms_person',
-        'acquia_cms_place',
-        'acquia_cms_search',
-        'acquia_cms_video',
-      ];
-
-      if (array_intersect($acms_modules, $modules) &&
-      $module_handler->moduleExists('acquia_cms_site_studio') &&
-      !in_array('acquia_cms_site_studio', $modules)) {
-        $module_path = $modules_extension_list->getPath('acquia_cms_site_studio');
-        $packages = $module_path . COHESION_SYNC_DEFAULT_MODULE_PACKAGES;
-        \Drupal::service('cohesion_sync.package_import_handler')->importPackagesFromPath($packages);
-      }
-    }
-
-    if (in_array('entity_clone', $modules)) {
-      _acquia_cms_common_rewrite_configuration('entity_clone.settings', 'acquia_cms_common');
-    }
-  }
-}
-
-/**
- * Prepares variables for maintenance page templates.
- *
- * Default template: maintenance-page.html.twig.
- *
- * @param array $variables
- *   An associative array containing:
- *   - content - An array of page content.
- *
- * @see template_preprocess_maintenance_page()
- */
-function acquia_cms_common_preprocess_maintenance_page(array &$variables) {
-  $acquia_cms_path = \Drupal::service('extension.list.module')->getPath('acquia_cms_common');
-  $variables['install_page_logo_path'] = '/' . $acquia_cms_path . '/acquia_cms.png';
+  @trigger_error(__FUNCTION__ . "() is deprecated. Use \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration() instead.", E_USER_DEPRECATED);
+  \Drupal::service('acquia_cms_common.utility')->updatePageConfigurations($config_name, $configurations);
 }
 
 /**
@@ -411,40 +198,16 @@ function acquia_cms_common_preprocess_maintenance_page(array &$variables) {
  * @param bool $include_imce_plugin
  *   Decides If imce_image plugin to add in editor toolbar settings.
  *
- * @see acquia_cms_audio_install()
+ * @deprecated in acquia_cms_common:3.4.0 and is removed from
+ * acquia_cms_common:4.0.0. Use
+ * \Drupal::service('acquia_cms_common.utility')->editorConfigRewrite()
+ * instead.
+ *
  * @see acquia_cms_document_install()
  * @see acquia_cms_video_install()
  * @see acquia_cms_image_install()
  */
 function _acquia_cms_common_editor_config_rewrite(bool $include_imce_plugin = FALSE): void {
-  $editors = [
-    "filtered_html",
-    "full_html",
-  ];
-  foreach ($editors as $editor) {
-    try {
-      $editorObject = \Drupal::entityTypeManager()->getStorage('editor')->load($editor);
-      if ($editorObject instanceof Editor) {
-        $settings = $editorObject->getSettings();
-        $items = &$settings["toolbar"]["items"];
-        $plugins = &$settings['plugins'];
-        if (!in_array('drupalMedia', $items)) {
-          $items[] = 'drupalMedia';
-        }
-        if ($include_imce_plugin && !in_array('imce_image', $items)) {
-          $items[] = 'imce_image';
-        }
-        if (!in_array('<drupal-media data-align data-caption title>', $plugins['ckeditor5_sourceEditing']['allowed_tags'])) {
-          $plugins['ckeditor5_sourceEditing']['allowed_tags'][] = '<drupal-media data-align data-caption title>';
-        }
-        if ($plugins["media_media"]["allow_view_mode_override"] === FALSE) {
-          $plugins["media_media"]["allow_view_mode_override"] = TRUE;
-        }
-        $editorObject->setSettings($settings)->save();
-      }
-    }
-    catch (\Exception $e) {
-      \Drupal::logger("acquia_cms_config_rewrite")->error($e->getMessage());
-    }
-  }
+  @trigger_error(__FUNCTION__ . "() is deprecated. Use \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration() instead.", E_USER_DEPRECATED);
+  \Drupal::service('acquia_cms_common.utility')->editorConfigRewrite($include_imce_plugin);
 }

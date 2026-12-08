@@ -3,6 +3,8 @@
 namespace Drupal\Tests\acquia_cms_tour\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests Acquia CMS Tour module's dashboard implementation using plugin system.
@@ -13,6 +15,12 @@ use Drupal\KernelTests\KernelTestBase;
  * @group pr
  * @group push
  */
+#[Group('acquia_cms')]
+#[Group('acquia_cms_tour')]
+#[Group('low_risk')]
+#[Group('pr')]
+#[Group('push')]
+#[RunTestsInSeparateProcesses]
 class AcquiaTourDashboardTest extends KernelTestBase {
 
   /**

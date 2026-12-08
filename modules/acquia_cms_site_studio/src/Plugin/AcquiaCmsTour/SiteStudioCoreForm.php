@@ -2,19 +2,20 @@
 
 namespace Drupal\acquia_cms_site_studio\Plugin\AcquiaCmsTour;
 
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 
 /**
  * Plugin implementation of the acquia_cms_tour.
- *
- * @AcquiaCmsTour(
- *   id = "cohesion",
- *   label = @Translation("Site Studio Core"),
- *   weight = 8
- * )
  */
+#[AcquiaCmsTour(
+  id: 'cohesion',
+  label: new TranslatableMarkup('Site Studio Core'),
+  weight: 8,
+)]
 class SiteStudioCoreForm extends AcquiaCmsDashboardBase {
 
   /**

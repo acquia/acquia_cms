@@ -32,6 +32,7 @@ class AcquiaCmsStarterKitManager extends DefaultPluginManager {
       $namespaces,
       $module_handler,
       'Drupal\acquia_cms_tour\AcquiaCmsStarterKitInterface',
+      'Drupal\acquia_cms_tour\Attribute\AcquiaCmsStarterKit',
       'Drupal\acquia_cms_tour\Annotation\AcquiaCmsStarterKit'
     );
     $this->alterInfo('acquia_cms_starter_kit_info');

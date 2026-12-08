@@ -75,16 +75,16 @@ class ConfigEventsSubscriber implements EventSubscriberInterface {
         if ($this->moduleHandler->moduleExists('acquia_cms_site_studio')) {
           switch ($config->getName()) {
             case 'views.view.event_cards':
-              _acquia_cms_common_update_view_display_options_style('event_cards', 'past_events_block', 'view_tpl_event_cards_slider');
-              _acquia_cms_common_update_view_display_options_style('event_cards', 'upcoming_events_block', 'view_tpl_event_cards_slider');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('event_cards', 'past_events_block', 'view_tpl_event_cards_slider');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('event_cards', 'upcoming_events_block', 'view_tpl_event_cards_slider');
               break;
 
             case 'views.view.article_cards':
-              _acquia_cms_common_update_view_display_options_style('article_cards', 'default', 'view_tpl_article_cards_slider');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('article_cards', 'default', 'view_tpl_article_cards_slider');
               break;
 
             case 'core.entity_form_display.node.page.default':
-              _acquia_cms_common_update_page_configurations('core.entity_form_display.node.page.default', [
+              $this->acmsUtilityService->updatePageConfigurations('core.entity_form_display.node.page.default', [
                 'content.field_layout_canvas' => [
                   'type' => 'cohesion_layout_builder_widget',
                   'weight' => 2,
@@ -96,7 +96,7 @@ class ConfigEventsSubscriber implements EventSubscriberInterface {
               break;
 
             case 'core.entity_view_display.node.page.default':
-              _acquia_cms_common_update_page_configurations('core.entity_view_display.node.page.default', [
+              $this->acmsUtilityService->updatePageConfigurations('core.entity_view_display.node.page.default', [
                 'content.field_layout_canvas' => [
                   'type' => 'cohesion_entity_reference_revisions_entity_view',
                   'weight' => 2,
@@ -112,7 +112,7 @@ class ConfigEventsSubscriber implements EventSubscriberInterface {
               break;
 
             case 'core.entity_view_display.node.page.horizontal_card':
-              _acquia_cms_common_update_page_configurations('core.entity_view_display.node.page.horizontal_card', [
+              $this->acmsUtilityService->updatePageConfigurations('core.entity_view_display.node.page.horizontal_card', [
                 'content.field_layout_canvas' => [
                   'type' => 'cohesion_entity_reference_revisions_entity_view',
                   'weight' => 2,
@@ -131,49 +131,49 @@ class ConfigEventsSubscriber implements EventSubscriberInterface {
         if ($this->moduleHandler->moduleExists('acquia_cms_site_studio') && $this->moduleHandler->moduleExists('acquia_cms_search')) {
           switch ($config->getName()) {
             case 'views.view.articles':
-              _acquia_cms_common_update_view_display_options_style('articles');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('articles');
               break;
 
             case 'views.view.articles_fallback':
-              _acquia_cms_common_update_view_display_options_style('articles_fallback');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('articles_fallback');
               break;
 
             case 'views.view.events':
-              _acquia_cms_common_update_view_display_options_style('events');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('events');
               break;
 
             case 'views.view.events_fallback':
-              _acquia_cms_common_update_view_display_options_style('events_fallback');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('events_fallback');
               break;
 
             case 'views.view.places':
-              _acquia_cms_common_update_view_display_options_style('places');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('places');
               break;
 
             case 'views.view.places_fallback':
-              _acquia_cms_common_update_view_display_options_style('places_fallback');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('places_fallback');
               break;
 
             case 'views.view.people':
-              _acquia_cms_common_update_view_display_options_style('people', 'default', 'view_tpl_people_grid');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('people', 'default', 'view_tpl_people_grid');
               break;
 
             case 'views.view.people_fallback':
-              _acquia_cms_common_update_view_display_options_style('people_fallback');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('people_fallback');
               break;
 
             case 'views.view.search':
-              _acquia_cms_common_update_view_display_options_style('search');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('search');
               break;
 
             case 'views.view.search_fallback':
-              _acquia_cms_common_update_view_display_options_style('search_fallback');
+              $this->acmsUtilityService->updateViewDisplayOptionsStyle('search_fallback');
               break;
           }
         }
         if ($this->moduleHandler->moduleExists('samlauth')) {
           if ($config->getName() == 'samlauth.authentication') {
-            _acquia_cms_common_update_page_configurations('samlauth.authentication', [
+            $this->acmsUtilityService->updatePageConfigurations('samlauth.authentication', [
               'map_users' => TRUE,
               'map_users_name' => TRUE,
               'map_users_mail' => TRUE,

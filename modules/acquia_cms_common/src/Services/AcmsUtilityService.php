@@ -2,14 +2,23 @@
 
 namespace Drupal\acquia_cms_common\Services;
 
+use Drupal\acquia_cms_common\Traits\CliBatchProcessTrait;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Config\StorageCacheInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\State\StateInterface;
+use Drupal\editor\Entity\Editor;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Defines a service for ACMS.
  */
 class AcmsUtilityService {
+
+  use CliBatchProcessTrait;
 
   /**
    * The module handler.
@@ -37,7 +46,6 @@ class AcmsUtilityService {
    * @see acquia_cms_place_modules_installed()
    * @see acquia_cms_search_modules_installed()
    */
-
   protected static $modulePreinstallTriggered;
 
   /**
@@ -48,6 +56,34 @@ class AcmsUtilityService {
   protected $state;
 
   /**
+   * The module extension list.
+   *
+   * @var \Drupal\Core\Extension\ModuleExtensionList
+   */
+  protected $moduleExtensionList;
+
+  /**
+   * The config storage.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configStorage;
+
+  /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
+   * The logger factory.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelFactoryInterface
+   */
+  protected $loggerFactory;
+
+  /**
    * Constructs a new AcmsService object.
    *
    * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
@@ -56,11 +92,31 @@ class AcmsUtilityService {
    *   The config factory.
    * @param \Drupal\Core\State\StateInterface $state
    *   The state service.
+   * @param \Drupal\Core\Extension\ModuleExtensionList $moduleExtensionList
+   *   The module extension list.
+   * @param \Drupal\Core\Config\StorageCacheInterface $config_storage
+   *   The config storage.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager.
+   * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
+   *   The logger factory.
    */
-  public function __construct(ModuleHandlerInterface $moduleHandler, ConfigFactoryInterface $config_factory, StateInterface $state) {
+  public function __construct(
+    ModuleHandlerInterface $moduleHandler,
+    ConfigFactoryInterface $config_factory,
+    StateInterface $state,
+    ModuleExtensionList $moduleExtensionList,
+    StorageCacheInterface $config_storage,
+    EntityTypeManagerInterface $entity_type_manager,
+    LoggerChannelFactoryInterface $logger_factory,
+  ) {
     $this->moduleHandler = $moduleHandler;
     $this->configFactory = $config_factory;
     $this->state = $state;
+    $this->moduleExtensionList = $moduleExtensionList;
+    $this->configStorage = $config_storage;
+    $this->entityTypeManager = $entity_type_manager;
+    $this->loggerFactory = $logger_factory;
   }
 
   /**
@@ -83,7 +139,7 @@ class AcmsUtilityService {
         batch_set(_acquia_cms_site_studio_install_initialize());
         _acquia_cms_site_studio_import_ui_kit();
         _acquia_cms_site_studio_update_settings();
-        return drush_backend_batch_process();
+        $this->processBatchInCli();
       }
     }
   }
@@ -240,6 +296,96 @@ class AcmsUtilityService {
     }
 
     return NULL;
+  }
+
+  /**
+   * Writes configuration from a module's config/optional directory.
+   */
+  public function rewriteConfiguration(string $config, string $module): void {
+    $module_path = $this->moduleExtensionList->getPath($module);
+    $module_path .= '/config/optional/' . $config . '.yml';
+    $content = file_get_contents($module_path);
+    $parsed_yml = Yaml::parse($content);
+
+    $this->configStorage->write($config, $parsed_yml);
+  }
+
+  /**
+   * Updates a view's display_options style to cohesion_layout.
+   */
+  public function updateViewDisplayOptionsStyle(string $view_name, string $display_id = 'default', ?string $views_template = NULL): void {
+    $view_storage = $this->entityTypeManager->getStorage('view');
+    /** @var \Drupal\views\ViewEntityInterface|null $view */
+    $view = $view_storage->load($view_name);
+    if (!$view) {
+      return;
+    }
+    $display = &$view->getDisplay($display_id);
+    $style_type = $display['display_options']['style']['type'] ?? NULL;
+    if ($style_type && $style_type !== 'cohesion_layout') {
+      $display['display_options']['style']['type'] = 'cohesion_layout';
+      $display['display_options']['style']['options'] = [
+        'views_template' => $views_template ?? 'view_tpl_' . $view_name,
+        'master_template' => 'master_template_boxed',
+      ];
+      $view_storage->save($view);
+    }
+  }
+
+  /**
+   * Updates configuration keys if their values differ.
+   */
+  public function updatePageConfigurations(string $config_name, array $configurations): void {
+    $config = $this->configFactory->getEditable($config_name);
+    $need_save = FALSE;
+    if ($config) {
+      foreach ($configurations as $key => $value) {
+        if ($config->get($key) != $value) {
+          $config->set($key, $value);
+          $need_save = TRUE;
+        }
+      }
+      if ($need_save) {
+        $config->save();
+      }
+    }
+  }
+
+  /**
+   * Rewrites filtered_html & full_html text editor configurations.
+   */
+  public function editorConfigRewrite(bool $include_imce_plugin = FALSE): void {
+    $editors = [
+      'filtered_html',
+      'full_html',
+    ];
+    foreach ($editors as $editor) {
+      try {
+        $editorObject = $this->entityTypeManager->getStorage('editor')->load($editor);
+        if ($editorObject instanceof Editor) {
+          $settings = $editorObject->getSettings();
+          $items = &$settings['toolbar']['items'];
+          $plugins = &$settings['plugins'];
+          if (!in_array('drupalMedia', $items)) {
+            $items[] = 'drupalMedia';
+          }
+          if ($include_imce_plugin && !in_array('imce_image', $items)) {
+            $items[] = 'imce_image';
+          }
+          if (!in_array('<drupal-media data-align data-caption title>', $plugins['ckeditor5_sourceEditing']['allowed_tags'])) {
+            $plugins['ckeditor5_sourceEditing']['allowed_tags'][] = '<drupal-media data-align data-caption title>';
+          }
+          if (isset($plugins['media_media']['allow_view_mode_override']) &&
+            $plugins['media_media']['allow_view_mode_override'] === FALSE) {
+            $plugins['media_media']['allow_view_mode_override'] = TRUE;
+          }
+          $editorObject->setSettings($settings)->save();
+        }
+      }
+      catch (\Exception $e) {
+        $this->loggerFactory->get('acquia_cms_config_rewrite')->error($e->getMessage());
+      }
+    }
   }
 
 }

@@ -3,6 +3,7 @@
 namespace Drupal\Tests\acquia_cms_common\Traits;
 
 use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -72,6 +73,7 @@ trait PermissionsTrait {
    *
    * @dataProvider providerRoleExistNotExist
    */
+  #[DataProvider('providerRoleExistNotExist')]
   public function testRoleExistNotExist(array $roles, array $roles_not_exist = []) {
     foreach ($roles as $role) {
       $this->assertInstanceOf(Role::class, Role::load($role), "Role $role should exist.");
@@ -91,6 +93,7 @@ trait PermissionsTrait {
    *
    * @dataProvider providerBasicPermissions
    */
+  #[DataProvider('providerBasicPermissions')]
   public function testBasicPermissions(string $role, array $permissions, array $no_permissions = []) {
     $contrib_module_permissions = $this->contribModulePermissions($role);
     if (!empty($contrib_module_permissions)) {
@@ -131,8 +134,14 @@ trait PermissionsTrait {
     return $module_permissions;
   }
 
+  /**
+   *
+   */
   abstract public static function providerRoleExistNotExist(): array;
 
+  /**
+   *
+   */
   abstract public static function providerBasicPermissions(): array;
 
 }

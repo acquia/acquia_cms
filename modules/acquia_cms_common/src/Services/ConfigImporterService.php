@@ -17,7 +17,7 @@ use Drupal\Core\Extension\ThemeHandlerInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\Core\Utility\Error;
-use Drush\Log\DrushLoggerManager;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -170,9 +170,14 @@ final class ConfigImporterService {
    *
    * Copied from vendor/drush/drush/src/Commands/config/ConfigImportCommands.
    *
+   * @param \Drupal\Core\Config\StorageComparer $storage_comparer
+   *   The storage comparer.
+   * @param \Psr\Log\LoggerInterface $loggerManager
+   *   The logger used to report import progress.
+   *
    * @throws \Exception
    */
-  public function doImport(StorageComparer $storage_comparer, DrushLoggerManager $loggerManager): void {
+  public function doImport(StorageComparer $storage_comparer, LoggerInterface $loggerManager): void {
     $config_importer = new ConfigImporter(
       $storage_comparer,
       $this->eventDispatcher,
@@ -211,7 +216,7 @@ final class ConfigImporterService {
           throw new ConfigException('Errors occurred during import');
         }
         else {
-          $loggerManager->success('The configuration was imported successfully.');
+          $loggerManager->notice('The configuration was imported successfully.');
         }
       }
       catch (ConfigException $e) {

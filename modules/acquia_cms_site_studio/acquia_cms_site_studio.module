@@ -9,9 +9,11 @@ use Drupal\acquia_cms_common\Facade\ConfigHandlerFacade;
 use Drupal\acquia_cms_site_studio\Facade\CohesionFacade;
 use Drupal\acquia_cms_site_studio\Form\AcquiaCmsSiteStudioSiteConfigureForm;
 use Drupal\acquia_cms_site_studio\Helper\SiteStudioPermissionHelper;
+use Drupal\acquia_cms_site_studio\Hook\AcquiaCmsSiteStudioHooks;
 use Drupal\cohesion\Controller\AdministrationController;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\editor\EditorInterface;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
@@ -19,10 +21,9 @@ use Drupal\user\RoleInterface;
 /**
  * Extends drupal core site installer form to add SiteStudio config form.
  */
+#[LegacyHook]
 function acquia_cms_site_studio_form_install_configure_form_alter(&$form, FormStateInterface $form_state) {
-  $acquiaSiteStudioForm = \Drupal::classResolver(AcquiaCmsSiteStudioSiteConfigureForm::class);
-  $form = $acquiaSiteStudioForm->buildForm($form, $form_state);
-  $form['#submit'][] = [$acquiaSiteStudioForm, 'submitForm'];
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->formInstallConfigureFormAlter($form, $form_state);
 }
 
 /**
@@ -99,203 +100,79 @@ function _acquia_cms_site_studio_init() {
 }
 
 /**
- * Implements hook_form_alter().
- */
-function acquia_cms_site_studio_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
-  // Trigger site studio config import and rebuild whenever user
-  // try to save site studio account settings or the site studio core
-  // form from tour dashboard page.
-  $allowed_form_ids = [
-    'cohesion_account_settings_form',
-    'acquia_cms_site_studio_core_form',
-    'acquia_cms_tour_installation_wizard',
-  ];
-  if (in_array($form_id, $allowed_form_ids)) {
-    $config = Drupal::config('cohesion.settings');
-    $cohesion_configured = $config->get('api_key') && $config->get('organization_key');
-    // We should add submit handler, only if cohesion keys are not already set.
-    if (!$cohesion_configured) {
-      $form['#submit'][] = '_acquia_cms_site_studio_init';
-      // Here we are adding a separate submit handler to rebuild the cohesion
-      // styles. Now the reason why we are doing this is because the rebuild is
-      // expecting that all the entities of cohesion are in place but as the
-      // cohesion is getting build for the first time and
-      // install_acms_site_studio_initialize imports the
-      // entities. So we cannot execute both the batch process in a single
-      // function, Hence to achieve the synchronous behaviour we have separated
-      // cohesion configuration import and cohesion style rebuild functionality
-      // into separate submit handlers.
-      // @see \Drupal\cohesion_website_settings\Controller\WebsiteSettingsController::batch
-      // $form['#submit'][] = 'acquia_cms_site_studio_rebuild_styles';
-    }
-  }
-}
-
-/**
- * Implements hook_content_model_role_presave_alter().
- */
-function acquia_cms_site_studio_content_model_role_presave_alter(RoleInterface &$role) {
-  if (\Drupal::getContainer()->has('cohesion.utils') &&
-    \Drupal::service('cohesion.utils')->usedx8Status() &&
-    in_array($role->id(), [
-      'content_administrator',
-      'content_editor',
-      'content_author',
-      'site_builder',
-    ])) {
-    $permissions = SiteStudioPermissionHelper::getSiteStudioPermissionsByRole($role->id());
-    foreach ($permissions as $permission) {
-      $role->grantPermission($permission);
-    }
-  }
-}
-
-/**
- * Implements hook_ENTITY_TYPE_insert().
- *
- * Adds the permissions to role.
- */
-function acquia_cms_site_studio_cohesion_helper_category_insert(EntityInterface $entity) {
-  _acquia_cms_site_studio_add_permissions($entity);
-}
-
-/**
- * Implements hook_ENTITY_TYPE_insert().
- *
- * Adds the permissions to role.
- */
-function acquia_cms_site_studio_cohesion_component_category_insert(EntityInterface $entity) {
-  _acquia_cms_site_studio_add_permissions($entity);
-}
-
-/**
  * Helper function to add Site Studio component permissions to roles.
  *
  * @param \Drupal\Core\Entity\EntityInterface $entity
  *   Site Studio component entity.
  *
  * @throws \Drupal\Core\Entity\EntityStorageException
+ *
+ * @deprecated in acquia_cms_site_studio:1.7.0 and is removed from
+ * acquia_cms_site_studio:2.0.0. Use
+ * \Drupal\acquia_cms_site_studio\Hook\AcquiaCmsSiteStudioHooks::addPermissions()
+ * instead.
  */
 function _acquia_cms_site_studio_add_permissions(EntityInterface $entity) {
-  $roles = [
-    'content_administrator',
-    'content_author',
-    'content_editor',
-  ];
-  foreach ($roles as $role) {
-    $permissions = SiteStudioPermissionHelper::getDynamicPermissionsByRole($role);
-    $permissionToProvide = "access " . $entity->id() . " " . $entity->bundle() . " group";
-    if (in_array($permissionToProvide, $permissions)) {
-      $roleObject = Role::load($role);
-      if ($roleObject) {
-        $roleObject->grantPermission($permissionToProvide);
-        $roleObject->save();
-      }
-    }
-  }
+  @trigger_error(__FUNCTION__ . '() is deprecated in acquia_cms_site_studio:1.7.0 and is removed from acquia_cms_site_studio:2.0.0. Use \Drupal\acquia_cms_site_studio\Hook\AcquiaCmsSiteStudioHooks::addPermissions() instead.', E_USER_DEPRECATED);
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->addPermissions($entity);
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+#[LegacyHook]
+function acquia_cms_site_studio_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->formAlter($form, $form_state, (string) $form_id);
+}
+
+/**
+ * Implements hook_content_model_role_presave_alter().
+ */
+#[LegacyHook]
+function acquia_cms_site_studio_content_model_role_presave_alter(RoleInterface &$role) {
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->contentModelRolePresaveAlter($role);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert().
+ *
+ * Adds the permissions to role.
+ */
+#[LegacyHook]
+function acquia_cms_site_studio_cohesion_helper_category_insert(EntityInterface $entity) {
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->cohesionCategoryInsert($entity);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert().
+ *
+ * Adds the permissions to role.
+ */
+#[LegacyHook]
+function acquia_cms_site_studio_cohesion_component_category_insert(EntityInterface $entity) {
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->cohesionCategoryInsert($entity);
 }
 
 /**
  * Implements hook_modules_installed().
  */
+#[LegacyHook]
 function acquia_cms_site_studio_modules_installed($modules, $is_syncing) {
-  if (!$is_syncing) {
-    if (in_array('cohesion_style_guide', $modules)) {
-      user_role_grant_permissions('developer', [
-        'administer style_guide',
-      ]);
-      user_role_grant_permissions('site_builder', [
-        'administer style_guide',
-      ]);
-    }
-    if (in_array('node_revision_delete', $modules)) {
-      $config_handler = \Drupal::classResolver(ConfigHandlerFacade::class);
-      $config_handler->setModuleName('node_revision_delete');
-      // Node revision default config settings.
-      $default_settings = [
-        'defaults' => [
-          'amount' => [
-            'status' => TRUE,
-            'settings' => [
-              'amount' => 50,
-            ],
-          ],
-          'created' => [
-            'status' => TRUE,
-            'settings' => [
-              'age' => 12,
-            ],
-          ],
-          'drafts' => [
-            'status' => TRUE,
-            'settings' => [
-              'age' => 12,
-            ],
-          ],
-        ],
-      ];
-      // Set default node revision delete settings shipped by Acquia CMS.
-      $config_handler->processConfigSettings($default_settings);
-      if (\Drupal::service('module_handler')->moduleExists('acquia_cms_page')) {
-        // Node revision third party settings for page content type.
-        $third_party_settings = [
-          'amount' => [
-            'status' => TRUE,
-            'settings' => [
-              'amount' => 30,
-            ],
-          ],
-          'created' => [
-            'status' => FALSE,
-            'settings' => [
-              'age' => 0,
-            ],
-          ],
-          'drafts' => [
-            'status' => FALSE,
-            'settings' => [
-              'age' => 0,
-            ],
-          ],
-          'drafts_only' => [
-            'status' => FALSE,
-            'settings' => [
-              'age' => 0,
-            ],
-          ],
-        ];
-        // Set default node revision delete configuration for Page content type
-        // and entity node_type.
-        $config_handler->processThirdPartySettings([
-          'entity_type' => 'node_type',
-          'bundle' => 'page',
-        ], $third_party_settings);
-      }
-
-    }
-  }
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->modulesInstalled($modules, (bool) $is_syncing);
 }
 
 /**
  * Implements hook_library_info_alter().
  */
+#[LegacyHook]
 function acquia_cms_site_studio_library_info_alter(array &$libraries, string $module): void {
-  // Remove the default css provided by module: `collapsiblock` module.
-  // It causes issue with site studio template.
-  if ($module == "collapsiblock" && isset($libraries['core']['css'])) {
-    unset($libraries['core']['css']);
-  }
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->libraryInfoAlter($libraries, $module);
 }
 
 /**
  * Implements hook_ENTITY_TYPE_insert().
  */
+#[LegacyHook]
 function acquia_cms_site_studio_editor_insert(EditorInterface $editor) {
-  // If the filter format entity isn't syncing, then update it.
-  // Otherwise, no action is needed.
-  if (!$editor->isSyncing()) {
-    // Add text format permission to a developer role.
-    $role = \Drupal::entityTypeManager()->getStorage('user_role')->load('developer');
-    $role->grantPermission('use text format ' . $editor->id())->save(TRUE);
-  }
+  \Drupal::service(AcquiaCmsSiteStudioHooks::class)->editorInsert($editor);
 }

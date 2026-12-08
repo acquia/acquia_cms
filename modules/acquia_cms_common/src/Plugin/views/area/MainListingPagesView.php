@@ -4,6 +4,7 @@ namespace Drupal\acquia_cms_common\Plugin\views\area;
 
 use Drupal\search_api\Plugin\views\query\SearchApiQuery;
 use Drupal\search_api\SearchApiException;
+use Drupal\views\Attribute\ViewsArea;
 use Drupal\views\Plugin\views\area\Text;
 
 /**
@@ -16,6 +17,7 @@ use Drupal\views\Plugin\views\area\Text;
  *
  * @ViewsArea("main_listing_pages_view")
  */
+#[ViewsArea('main_listing_pages_view')]
 final class MainListingPagesView extends Text {
 
   /**

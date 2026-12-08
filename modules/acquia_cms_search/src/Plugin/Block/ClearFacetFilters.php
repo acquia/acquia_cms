@@ -2,22 +2,23 @@
 
 namespace Drupal\acquia_cms_search\Plugin\Block;
 
+use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Block\BlockPluginInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\CurrentRouteMatch;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Provides a 'ClearFacetFilters' Block.
- *
- * @Block(
- *   id = "clear_facet_filters",
- *   admin_label = @Translation("Clear Facet Filters"),
- * )
  */
+#[Block(
+  id: 'clear_facet_filters',
+  admin_label: new TranslatableMarkup('Clear Facet Filters'),
+)]
 class ClearFacetFilters extends BlockBase implements BlockPluginInterface, ContainerFactoryPluginInterface {
 
   /**

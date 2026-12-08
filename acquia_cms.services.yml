@@ -1,6 +1,12 @@
 services:
+  _defaults:
+    autowire: true
+
   acms.switch:
     class: \Drupal\acquia_cms\Commands\SwitchAcquiaCms
     arguments: ['@module_handler', '@config.factory', '@keyvalue', '@state']
     tags:
       - { name: drush.command }
+
+  Drupal\acquia_cms\Hook\AcquiaCmsHooks: ~
+  Drupal\acquia_cms\Hook\AcquiaCmsThemeHooks: ~

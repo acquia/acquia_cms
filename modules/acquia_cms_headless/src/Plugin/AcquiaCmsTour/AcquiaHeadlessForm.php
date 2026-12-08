@@ -2,6 +2,7 @@
 
 namespace Drupal\acquia_cms_headless\Plugin\AcquiaCmsTour;
 
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginNotFoundException;
@@ -9,6 +10,7 @@ use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Extension\ExtensionNameLengthException;
 use Drupal\Core\Extension\MissingDependencyException;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\simple_oauth\Service\Exception\ExtensionNotLoadedException;
 use Drupal\simple_oauth\Service\Exception\FilesystemValidationException;
@@ -16,13 +18,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Plugin implementation of the acquia_cms_tour.
- *
- * @AcquiaCmsTour(
- *   id = "acquia_cms_headless",
- *   label = @Translation("Acquia CMS Headless"),
- *   weight = 8
- * )
  */
+#[AcquiaCmsTour(
+  id: 'acquia_cms_headless',
+  label: new TranslatableMarkup('Acquia CMS Headless'),
+  weight: 8,
+)]
 class AcquiaHeadlessForm extends AcquiaCmsDashboardBase {
 
   /**
@@ -47,7 +48,7 @@ class AcquiaHeadlessForm extends AcquiaCmsDashboardBase {
   protected $starterkitNextjsService;
 
   /**
-   * Provides nextjs status..
+   * Provides nextjs status.
    *
    * @var bool
    */

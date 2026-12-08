@@ -7,30 +7,6 @@
 
 use Drupal\Core\Field\FieldConfigBase;
 use Drupal\field\Entity\FieldConfig;
-use Drupal\user\RoleInterface;
-
-/**
- * Implements hook_content_model_role_presave_alter().
- */
-function acquia_cms_article_content_model_role_presave_alter(RoleInterface &$role) {
-  switch ($role->id()) {
-    case 'content_author':
-      foreach ([
-        'create article content',
-        'edit own article content',
-        'delete own article content',
-      ] as $permission) {
-        $role->grantPermission($permission);
-      }
-      break;
-
-    case 'content_editor':
-      foreach (['edit any article content', 'delete any article content'] as $permission) {
-        $role->grantPermission($permission);
-      }
-      break;
-  }
-}
 
 /**
  * Implements hook_module_preinstall().
@@ -44,7 +20,8 @@ function acquia_cms_article_module_preinstall($module) {
  */
 function acquia_cms_article_update_8001() {
   if (\Drupal::moduleHandler()->moduleExists('acquia_cms_common') && \Drupal::moduleHandler()->moduleExists('acquia_cms_site_studio')) {
-    _acquia_cms_common_update_view_display_options_style('article_cards', 'default', 'view_tpl_article_cards_slider');
+    \Drupal::service('acquia_cms_common.utility')->updateViewDisplayOptionsStyle('article_cards', 'default', 'view_tpl_article_cards_slider');
+
   }
 }
 

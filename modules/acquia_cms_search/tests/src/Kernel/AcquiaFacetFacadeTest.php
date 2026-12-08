@@ -5,6 +5,8 @@ namespace Drupal\Tests\acquia_cms_search\Kernel;
 use Drupal\acquia_cms_search\Facade\FacetFacade;
 use Drupal\facets\FacetInterface;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests facet creation and Search Page Block Placement.
@@ -14,6 +16,11 @@ use Drupal\KernelTests\KernelTestBase;
  * @group pr
  * @group push
  */
+#[Group('acquia_cms_search')]
+#[Group('low_risk')]
+#[Group('pr')]
+#[Group('push')]
+#[RunTestsInSeparateProcesses]
 class AcquiaFacetFacadeTest extends KernelTestBase {
 
   /**

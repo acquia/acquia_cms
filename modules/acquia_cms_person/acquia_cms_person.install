@@ -5,31 +5,6 @@
  * Install, update and uninstall functions for the acquia_cms_person module.
  */
 
-use Drupal\user\RoleInterface;
-
-/**
- * Implements hook_content_model_role_presave_alter().
- */
-function acquia_cms_person_content_model_role_presave_alter(RoleInterface &$role) {
-  switch ($role->id()) {
-    case 'content_author':
-      foreach ([
-        'create person content',
-        'edit own person content',
-        'delete own person content',
-      ] as $permission) {
-        $role->grantPermission($permission);
-      }
-      break;
-
-    case 'content_editor':
-      foreach (['edit any person content', 'delete any person content'] as $permission) {
-        $role->grantPermission($permission);
-      }
-      break;
-  }
-}
-
 /**
  * Implements hook_module_preinstall().
  */
@@ -85,7 +60,7 @@ function acquia_cms_person_update_8002() {
   }
 
   // Add referenced image view mode.
-  _acquia_cms_common_rewrite_configuration('core.entity_view_display.node.person.referenced_image', 'acquia_cms_person');
+  \Drupal::service('acquia_cms_common.utility')->rewriteConfiguration('core.entity_view_display.node.person.referenced_image', 'acquia_cms_person');
 
 }
 

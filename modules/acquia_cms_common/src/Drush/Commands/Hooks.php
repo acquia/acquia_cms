@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\acquia_cms_common\Commands;
+namespace Drupal\acquia_cms_common\Drush\Commands;
 
 use Consolidation\AnnotatedCommand\CommandData;
 use Drupal\acquia_cms_common\Services\AcmsUtilityService;

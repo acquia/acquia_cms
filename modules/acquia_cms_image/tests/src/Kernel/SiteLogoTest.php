@@ -7,12 +7,16 @@ use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\media\MediaInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Site Logo functionality of the Acquia CMS Image module.
  *
  * @group acquia_cms_image
  */
+#[Group('acquia_cms_image')]
+#[RunTestsInSeparateProcesses]
 class SiteLogoTest extends KernelTestBase {
 
   /**

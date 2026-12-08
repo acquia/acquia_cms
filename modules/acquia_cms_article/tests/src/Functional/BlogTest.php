@@ -62,7 +62,8 @@ class BlogTest extends BrowserTestBase {
   protected function setUp(): void {
     parent::setUp();
 
-    // Force body field storage to text_with_summary for Drupal 11 compatibility.
+    // Force body field storage to text_with_summary for
+    // Drupal 11 compatibility.
     $config_factory = $this->container->get('config.factory');
     $body_storage = $config_factory->getEditable('field.storage.node.body');
 
@@ -95,7 +96,8 @@ class BlogTest extends BrowserTestBase {
     /** @var \Drupal\taxonomy\VocabularyInterface $article_type */
     $article_type = Vocabulary::load('article_type');
     // Note: Since this base class does not automatically provision categories,
-    // make sure the categories vocabulary is loaded or created if needed by the view.
+    // make sure the categories vocabulary is loaded or created if needed by
+    // the view.
     $term = $this->createTerm($article_type, ['name' => 'Blog']);
 
     // Create a person that we can reference as the display author.

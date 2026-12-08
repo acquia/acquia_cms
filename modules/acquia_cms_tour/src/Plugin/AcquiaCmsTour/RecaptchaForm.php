@@ -2,19 +2,20 @@
 
 namespace Drupal\acquia_cms_tour\Plugin\AcquiaCmsTour;
 
+use Drupal\acquia_cms_tour\Attribute\AcquiaCmsTour;
 use Drupal\acquia_cms_tour\Form\AcquiaCmsDashboardBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 
 /**
  * Plugin implementation of the acquia_cms_tour.
- *
- * @AcquiaCmsTour(
- *   id = "recaptcha",
- *   label = @Translation("Recaptcha"),
- *   weight = 6
- * )
  */
+#[AcquiaCmsTour(
+  id: 'recaptcha',
+  label: new TranslatableMarkup('Recaptcha'),
+  weight: 6,
+)]
 class RecaptchaForm extends AcquiaCmsDashboardBase {
 
   /**
