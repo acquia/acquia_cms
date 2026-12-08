@@ -2,6 +2,7 @@
 
 namespace Drupal\acquia_cms_common\Services;
 
+use Drupal\acquia_cms_common\Traits\CliBatchProcessTrait;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\StorageCacheInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -15,6 +16,8 @@ use Symfony\Component\Yaml\Yaml;
  * Defines a service for ACMS.
  */
 class AcmsUtilityService {
+
+  use CliBatchProcessTrait;
 
   /**
    * The module handler.
@@ -135,7 +138,7 @@ class AcmsUtilityService {
         batch_set(_acquia_cms_site_studio_install_initialize());
         _acquia_cms_site_studio_import_ui_kit();
         _acquia_cms_site_studio_update_settings();
-        return drush_backend_batch_process();
+        $this->processBatchInCli();
       }
     }
   }
