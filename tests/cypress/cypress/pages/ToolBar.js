@@ -1,8 +1,9 @@
 const testData = require("./TestData")
+const adminNav = require("./AdminNav")
 class ToolBar {
     // Get extend link.
     get extendLink() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(6) > a")
+        return adminNav.label('extend')
     }
 
     // Get extend filter.
@@ -98,37 +99,37 @@ class ToolBar {
 
     // Get content Tab.
     get contentTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(2) > a")
+        return adminNav.label('content')
     }
     get structureTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(3) > a")
+        return adminNav.label('structure')
     }
     get siteStudioTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(4) > a")
+        return adminNav.label('siteStudio')
     }
     get appearanceTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(5) > a")
+        return adminNav.label('appearance')
     }
     get extendTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(6) > a")
+        return adminNav.label('extend')
     }
     get configurationTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(7) > a")
+        return adminNav.label('configuration')
     }
     get peopleTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(8) > a")
+        return adminNav.label('people')
     }
     get reportsTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(9) > a")
+        return adminNav.label('reports')
     }
     get tourTab() {
-        return cy.get("#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(10) > a")
+        return adminNav.label('tour')
     }
 
 
     // Validate the Acquia CMS prefixed modules.
     prefixModules() {
-        this.extendLink.click()
+        adminNav.open('extend')
         this.extendFilter.type("Acquia CMS")
         this.article_module.should('have.text', testData.$article_module)
         this.audio_module.should('have.text', testData.$audio_module)
@@ -175,7 +176,8 @@ class ToolBar {
         this.reportsTab.should('have.text', testData.$reports_tab)
     }
     validateTour() {
-        this.tourTab.should('have.text', testData.$tour_tab)
+        adminNav.open('tour')
+        cy.url().should('include', '/admin/tour/dashboard')
     }
 
 }

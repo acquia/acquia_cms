@@ -50,7 +50,7 @@ fi
 if [ "${ACMS_JOB}" == "cypress_tests" ]; then
   # Install npm dependencies and run JS test suites.
   cd ${ORCA_SUT_DIR}/tests/cypress
-  npm install
+  npm ci
   orca fixture:run-server &
 
   # Runs Cypress tests

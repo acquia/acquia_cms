@@ -1,10 +1,11 @@
 import testData from './TestData'
 import utility from './Utility'
+import adminNav from './AdminNav'
 
 class Extend {
 
     get extendTabLink() {
-        return cy.get('#toolbar-item-administration-tray > nav > div.toolbar-menu-administration > ul > li:nth-child(6) > a')
+        return adminNav.label('extend')
     }
 
     get filterModule() {
@@ -110,9 +111,7 @@ class Extend {
     // Extend Acquia CMS starter module.
     extendStarterModule() {
         // Extend Acquia CMS starter module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("starter")
         cy.wait(500)
         this.acmsStarterCB.check()
@@ -123,9 +122,7 @@ class Extend {
     // Extend VPB module.
     extendVPBModule() {
         // Extend Acquia CMS starter module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("page Builder")
         cy.wait(500)
         this.vpbCheckBox.check()
@@ -136,9 +133,7 @@ class Extend {
     // Verify Acquia Purge module.
     extendPurgeModule() {
         // Extend Acquia purge module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("Acquia Purge")
         cy.wait(500)
         this.acquiaPurgeModule.should('have.text', 'Acquia Purge')
@@ -147,9 +142,7 @@ class Extend {
     // Verify Acquia Search module.
     extendSearchModule() {
         // Extend Acquia search module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("acquia search")
         cy.wait(500)
         this.acquiaSearchModule.should('have.text', 'Acquia Search')
@@ -158,9 +151,7 @@ class Extend {
     // Verify Acquia Search API Solr module.
     extendSASolrModule() {
         // Extend Acquia search api solr module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("search api solr")
         cy.wait(500)
         this.acquiaSASolrModule.should('have.text', 'Search API Solr')
@@ -169,9 +160,7 @@ class Extend {
     // Verify Acquia Connector module.
     extendConnectorModule() {
         // Extend Acquia connector module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("connector")
         cy.wait(500)
         this.acquiaConnectorModule.should('have.text', 'Acquia Connector')
@@ -180,9 +169,7 @@ class Extend {
     // Verify Acquia Connector module.
     extendArticleModule() {
         // Extend Acquia connector module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("article")
         cy.wait(500)
         this.acquiaArticleModule.should('have.text', 'Acquia CMS Article')
@@ -191,9 +178,7 @@ class Extend {
     // Verify Acquia Connector module.
     extendAudioModule() {
         // Extend Acquia connector module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("audio")
         cy.wait(500)
         this.acquiaAudioModule.should('have.text', 'Acquia CMS Audio')
@@ -202,9 +187,7 @@ class Extend {
     // Verify Acquia Connector module.
     extendComponentModule() {
         // Extend Acquia connector module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("component")
         cy.wait(500)
         this.acquiaComponentModule.should('have.text', 'Acquia CMS Component')
@@ -213,9 +196,7 @@ class Extend {
     // Verify Acquia CMS DAM module.
     extendDamModule() {
         // Extend Acquia CMS DAM module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("DAM")
         cy.wait(500)
         this.acquiaDamModule.should('have.text', 'Acquia CMS DAM')
@@ -224,9 +205,7 @@ class Extend {
     // Verify Acquia CMS Document module.
     extendDocumentModule() {
         // Extend Acquia CMS Document module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("document")
         cy.wait(500)
         this.acquiaDocumentModule.should('have.text', 'Acquia CMS Document')
@@ -235,9 +214,7 @@ class Extend {
     // Verify Acquia CMS Event module.
     extendEventModule() {
         // Extend Acquia CMS Event module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("event")
         cy.wait(500)
         this.acquiaEventModule.should('have.text', 'Acquia CMS Event')
@@ -246,9 +223,7 @@ class Extend {
     // Verify Acquia CMS Headless module.
     extendHeadlessModule() {
         // Extend Acquia CMS Headless module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("headless")
         cy.wait(500)
         this.acquiaHeadlessModule.should('have.text', 'Acquia CMS Headless')
@@ -257,9 +232,7 @@ class Extend {
     // Verify Acquia CMS Image module.
     extendImageModule() {
         // Extend Acquia CMS Image module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("image")
         cy.wait(500)
         this.acquiaImageModule.should('have.text', 'Acquia CMS Image')
@@ -268,9 +241,7 @@ class Extend {
     // Verify Acquia CMS Page module.
     extendPageModule() {
         // Extend Acquia CMS Page module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("page")
         cy.wait(500)
         this.acquiaPageModule.should('have.text', 'Acquia CMS Page')
@@ -279,9 +250,7 @@ class Extend {
     // Verify Acquia CMS Person module.
     extendPersonModule() {
         // Extend Acquia CMS Person module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("person")
         cy.wait(500)
         this.acquiaPersonModule.should('have.text', 'Acquia CMS Person')
@@ -290,9 +259,7 @@ class Extend {
     // Verify Acquia CMS Place module.
     extendPlaceModule() {
         // Extend Acquia CMS Place module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("place")
         cy.wait(500)
         this.acquiaPlaceModule.should('have.text', 'Acquia CMS Place')
@@ -301,9 +268,7 @@ class Extend {
     // Verify Acquia CMS Search module.
     extendSearchModule() {
         // Extend Acquia CMS Search module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("search")
         cy.wait(500)
         this.acquiaSearchModule.should('have.text', 'Acquia CMS Search')
@@ -312,9 +277,7 @@ class Extend {
     // Verify Acquia CMS Site Studio module.
     extendSiteStudioModule() {
         // Extend Acquia CMS Site Studio module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("site studio")
         cy.wait(500)
         this.acquiaSiteStudioModule.should('have.text', 'Acquia CMS Site Studio')
@@ -323,9 +286,7 @@ class Extend {
     // Verify Acquia CMS Toolbar module.
     extendToolbarModule() {
        // Extend Acquia CMS Toolbar module.
-       this.extendTabLink.click({
-           force: true
-       })
+       adminNav.open("extend")
        this.filterModule.type("Toolbar")
        cy.wait(500)
        this.acquiaToolbarModule.should('have.text', 'Acquia CMS Toolbar')
@@ -334,9 +295,7 @@ class Extend {
    // Verify Acquia CMS Tour module.
    extendTourModule() {
       // Extend Acquia CMS Tour module.
-      this.extendTabLink.click({
-          force: true
-      })
+      adminNav.open("extend")
       this.filterModule.type("Tour")
       cy.wait(500)
       this.acquiaTourModule.should('have.text', 'Acquia CMS Tour')
@@ -345,9 +304,7 @@ class Extend {
      // Verify Acquia CMS Video module.
      extendCMSVideoModule() {
         // Extend Acquia CMS Video module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("CMS video")
         cy.wait(500)
         this.acquiaCMSVideoModule.should('have.text', 'Acquia CMS Video')
@@ -356,9 +313,7 @@ class Extend {
     // Verify CheckList API module.
     extendCheckListAPIModule() {
         // Extend CheckList API module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("checklist")
         cy.wait(500)
         this.checkListApiModule.should('have.text', 'Checklist API')
@@ -367,9 +322,7 @@ class Extend {
     // Verify Site Studio Core module.
     extendSiteStudioCoreModule() {
         // Extend Site Studio Core module.
-        this.extendTabLink.click({
-            force: true
-        })
+        adminNav.open("extend")
         this.filterModule.type("site studio core")
         cy.wait(500)
         this.siteStudioCore.should('have.text', 'Site Studio core')

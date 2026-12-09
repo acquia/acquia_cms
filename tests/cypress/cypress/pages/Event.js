@@ -2,11 +2,16 @@ import 'cypress-iframe'
 import content from './Content'
 import testData from './TestData'
 import utility from './Utility'
+import adminNav from './AdminNav'
 class Event {
 
-    // Place page through mouse hover on admin tool bar.
+    // Event page through the admin sidebar.
     get eventLink() {
-        return cy.get(utility.$addContentMenu + " li:nth-child(2) > a")
+        return adminNav.label('event')
+    }
+
+    openCreateForm() {
+        return adminNav.open('event')
     }
 
     // Get start and end date/time.
@@ -67,10 +72,8 @@ class Event {
 
     // Click and verify the creation page of events.
     clickAndVerify() {
-        // Click on event link from mouse hover.
-        this.eventLink.click({
-            force: true
-        })
+        // Open the event creation form from the admin sidebar.
+        this.openCreateForm()
         // Title of the event page.
         content.pageTitle.should('have.text', 'Create Event')
         // Edit title input box should be visible.
@@ -116,15 +119,9 @@ class Event {
         }).should('have.value', 'en')
         // Save as option and its dropdown should be present.
         utility.saveAsDropdown.should("be.visible")
-        utility.saveAsDropdown.select('Draft', {
-            force: true
-        }).should('have.value', 'draft')
-        utility.saveAsDropdown.select('In review', {
-            force: true
-        }).should('have.value', 'review')
-        utility.saveAsDropdown.select('Published', {
-            force: true
-        }).should('have.value', 'published')
+        utility.selectSaveAsState('Draft')
+        utility.selectSaveAsState('In review')
+        utility.selectSaveAsState('Published')
         // Save article button should be present at the bottom.
         utility.save.should("be.visible")
     }

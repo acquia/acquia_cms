@@ -84,10 +84,10 @@ class TestData {
     $heading_get_started ='CMS Dashboard'
 
     // Links.
-    $baseUrl = Cypress.config('baseUrl') || Cypress.env('baseUrl')
+    $baseUrl = Cypress.expose('baseUrl')
     $baseURL = this.$baseUrl
     $published_url = this.$baseURL+'/qatestcypressss'
-    $home_url = this.$baseURL+'/home-sitestudio'
+    $home_url = this.$baseURL+'/'
     $article_url = this.$baseURL+'/articles'
     $events_url = this.$baseURL+'/events'
     $places_url = this.$baseURL+'/places'
